@@ -1,0 +1,79 @@
+# 00 — Constitución del proyecto
+
+| Campo | Valor |
+| :--- | :--- |
+| Estado | `borrador` |
+| Aprobación | pendiente |
+| Dueño propuesto | Kevin |
+| Versión / fecha | `v4 · 2026-12-19` |
+| Ámbito | Principios técnicos, documentación y trazabilidad de `ruc-verification-gateway` |
+
+## 1. Propiedad y precedencia
+
+Este documento es la **única fuente de la constitución técnica y documental**. `AGENTS.md` regula únicamente la operación de agentes, Git, seguridad operativa y comunicación; no reproduce estos principios.
+
+- En principios técnicos y propiedad documental manda este archivo.
+- En operación de agentes, Git y comunicación manda `AGENTS.md`.
+- Si una guía, índice o diagrama discrepa con la fuente que le corresponde, manda la fuente.
+
+## 2. Principios verificables
+
+| ID | Principio | Cómo se verifica |
+| :--- | :--- | :--- |
+| `P-01` | Las reglas de negocio no dependen de frameworks, transporte, persistencia ni mensajería. | Prueba de arquitectura que rechace imports de Spring, Camel, Kafka, Redis, JDBC/JPA y clientes HTTP desde el módulo de dominio. |
+| `P-02` | Todo cambio de comportamiento entra acompañado de las pruebas que lo demuestran. | Revisión del cambio: cada requisito modificado cita su prueba; la prueba debe fallar cuando se revierte el cambio. |
+| `P-03` | Las credenciales, claves privadas y secretos no se versionan ni se registran en logs. | Escaneo de secretos sobre el diff y revisión de configuraciones: solo se versionan ejemplos sin valores reales. |
+| `P-04` | Los contratos públicos y su documentación se actualizan en el mismo cambio. | Revisión del cambio: toda modificación de API, eventos o persistencia cita la actualización correspondiente de spec, plan y contrato aplicable. |
+| `P-05` | Todo requisito, caso de uso y entidad tiene un origen citable y IDs estables. | La matriz de `docs/01-requerimientos/matrices.md` no debe tener IDs huérfanos ni vínculos que contradigan los declarados en RF/CU; `scripts/validate-docs.cjs` comprueba RN↔RF/CU en ambas direcciones y la simetría RF↔CU. Cada elemento cita `F-001` con página/sección o una `DEC-*` aprobada. Los IDs retirados se marcan `obsoleto`, no se reutilizan. |
+| `P-06` | La spec cita las fuentes; no crea requisitos espontáneos. Los diagramas UML son vistas Mermaid embebidas en el `.md` dueño; HTML se reserva para carriles de implementación. | Revisión de la spec: cada historia y requisito enlaza `RN-*`, `RF-*`, `RNF-*`, `CU-*`, `ACT-*`, `ENT-*` o `EST-*`. Revisión de cada `D-*`: cita los IDs que representa, usa el formato permitido y no introduce reglas ausentes en sus documentos dueños. |
+
+## 3. Mapa de propiedad documental
+
+| Dato | Fuente única | Prohibido |
+| :--- | :--- | :--- |
+| Operación de agentes, Git y comunicación | `AGENTS.md` | Duplicar estas reglas en la constitución técnica |
+| Constitución técnica y documental | `docs/00-constitucion.md` | Repetirla en README, specs o skills |
+| Índice general de documentación | `docs/README.md` | Duplicar su tabla de navegación en los README de carpeta |
+| Fuente de contexto `F-001` | `Contexto MVP Gateway de Verificación de Terceros (Corte A).pdf` en la raíz · vista de trabajo en `docs/01-requerimientos/fuentes/contexto-mvp-corte-a.md` | Presentar la transcripción como si fuera el original |
+| Decisiones de Kevin | `docs/01-requerimientos/decisiones.md` | Tratar una conversación no registrada como decisión aprobada |
+| Reglas de negocio (`RN-*`) | `docs/01-requerimientos/rn.md` | Redefinirlas en la spec o en diagramas |
+| Requisitos funcionales (`RF-*`) | `docs/01-requerimientos/rf.md` | Crear funciones nuevas solo en la spec |
+| Requisitos no funcionales (`RNF-*`) | `docs/01-requerimientos/rnf.md` | Inventar umbrales numéricos no aprobados |
+| Casos de uso (`CU-*`) | `docs/01-requerimientos/casos-uso.md` | Cambiar flujos sin actualizar RN/RF de origen |
+| Actores (`ACT-*`) | `docs/01-requerimientos/actores.md` | Asignar permisos antes de resolver `DEC-P02` |
+| Matrices de trazabilidad | `docs/01-requerimientos/matrices.md` | Copiar descripciones completas; la matriz solo enlaza IDs |
+| Entidades (`ENT-*`) | `docs/02-dominio/entidades.md` | Confundir modelo conceptual con tablas físicas |
+| Estados (`EST-*`) | `docs/02-dominio/estados.md` | Inventar transiciones o estados físicos no confirmados |
+| Diagramas (`D-*`) | Bloques Mermaid en el `.md` dueño · HTML solo para carriles de implementación en `docs/03-arquitectura/` | Usar HTML para flujos o entidades de negocio, o introducir reglas solo en el diagrama |
+| Arquitectura y ADR | `docs/03-arquitectura/` | Presentar stack como decidido sin ADR aprobado |
+| Spec de una feature | `docs/04-spec/` | Escribirla antes de aprobar sus fuentes |
+| Plan y tareas | `docs/04-spec/<NNN>-<area>/` | Implementar sin plan aprobado |
+| Validación documental | `scripts/validate-docs.cjs` · resultados locales en `output/` | Mantener el validador canónico solo en material ignorado |
+| Borradores y evidencias de sesión | `output/` | Presentar ese material ignorado como historial versionado |
+
+## 4. Orden obligatorio de trabajo
+
+1. Aprobar esta constitución y el mapa de propiedad.
+2. Definir y aprobar las fuentes `F-001`/`DEC-*`, RN, RF, RNF, casos de uso, entidades, matrices y diagramas.
+3. Redactar la spec en `docs/04-spec/`, citando exclusivamente esas fuentes.
+4. Definir arquitectura y ADR aplicables; aprobar el plan.
+5. Descomponer tareas verificables y recién entonces implementar.
+
+La numeración de carpetas ordena la lectura; no permite saltarse las aprobaciones.
+
+## 5. Estado actual
+
+- Los anteriores `constitution.md` y `specs/001-verificacion-terceros/spec.md` están preservados como borradores no aprobados en `output/borradores/2026-12-19-previo-a-trazabilidad/`.
+- Los HTML de `D-001`–`D-004` se preservan en `output/borradores/2026-12-19-diagramas-html/`; la versión Mermaid con actores y estados permanece en estado `propuesto`, con validación reproducible mediante `scripts/validate-docs.cjs` y resultados locales en `output/`.
+- No existe una spec aprobada ni un plan aprobado.
+- La spec nueva no se redactará hasta que las fuentes de requisitos y dominio estén completas y aprobadas.
+
+## 6. Enmiendas
+
+Los principios se añaden o se marcan `derogado (motivo)`; no se borra el historial.
+
+| Fecha | Principio | Cambio | Motivo | Aprobación |
+| :--- | :--- | :--- | :--- | :--- |
+| 2026-12-19 | `P-01`–`P-06` | Constitución v2 y mapa `docs/` | Separar operación de agentes, propiedad documental y trazabilidad de origen | Pendiente |
+| 2026-12-19 | `P-05`, `P-06` | Constitución v3: actores, estados y Mermaid | Incorporar `ACT-*`/`EST-*` y reservar HTML para carriles de implementación según `DEC-007` | Pendiente |
+| 2026-12-19 | `P-05`, `P-06` | Constitución v4: trazabilidad inversa, índice único y validador canónico | Corregir vínculos RN↔RF/CU, registrar `DEC-P06`/`DEC-P07` y hacer reproducible la validación | Pendiente |
