@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Estado | `borrador` |
-| Aprobación | pendiente |
-| Dueño propuesto | Kevin |
+| Estado | `aprobado` |
+| Aprobación | Kevin · 2026-12-20 |
+| Dueño | Kevin |
 | Versión / fecha | `v4 · 2026-12-19` |
 | Ámbito | Principios técnicos, documentación y trazabilidad de `ruc-verification-gateway` |
 
@@ -40,7 +40,7 @@ Este documento es la **única fuente de la constitución técnica y documental**
 | Requisitos funcionales (`RF-*`) | `docs/01-requerimientos/rf.md` | Crear funciones nuevas solo en la spec |
 | Requisitos no funcionales (`RNF-*`) | `docs/01-requerimientos/rnf.md` | Inventar umbrales numéricos no aprobados |
 | Casos de uso (`CU-*`) | `docs/01-requerimientos/casos-uso.md` | Cambiar flujos sin actualizar RN/RF de origen |
-| Actores (`ACT-*`) | `docs/01-requerimientos/actores.md` | Asignar permisos antes de resolver `DEC-P02` |
+| Actores (`ACT-*`) | `docs/01-requerimientos/actores.md` | Asignar permisos sin una `DEC-P02` aprobada |
 | Matrices de trazabilidad | `docs/01-requerimientos/matrices.md` | Copiar descripciones completas; la matriz solo enlaza IDs |
 | Entidades (`ENT-*`) | `docs/02-dominio/entidades.md` | Confundir modelo conceptual con tablas físicas |
 | Estados (`EST-*`) | `docs/02-dominio/estados.md` | Inventar transiciones o estados físicos no confirmados |
@@ -64,9 +64,9 @@ La numeración de carpetas ordena la lectura; no permite saltarse las aprobacion
 ## 5. Estado actual
 
 - Los anteriores `constitution.md` y `specs/001-verificacion-terceros/spec.md` están preservados como borradores no aprobados en `output/borradores/2026-12-19-previo-a-trazabilidad/`.
-- Los HTML de `D-001`–`D-004` se preservan en `output/borradores/2026-12-19-diagramas-html/`; la versión Mermaid con actores y estados permanece en estado `propuesto`, con validación reproducible mediante `scripts/validate-docs.cjs` y resultados locales en `output/`.
+- Los HTML de `D-001`–`D-004` se preservan en `output/borradores/2026-12-19-diagramas-html/`; la versión Mermaid con actores y estados quedó `aprobada` (`Kevin · 2026-12-20`), con validación reproducible mediante `scripts/validate-docs.cjs` y resultados locales en `output/`.
 - No existe una spec aprobada ni un plan aprobado.
-- La spec nueva no se redactará hasta que las fuentes de requisitos y dominio estén completas y aprobadas.
+- La constitución, `F-001`, `DEC-P01`–`DEC-P07` y las fuentes de requisitos y dominio quedaron aprobadas el `2026-12-20`; la spec (`docs/04-spec/`) y los ADR (`docs/03-arquitectura/`) quedan a cargo de Kevin.
 
 ## 6. Enmiendas
 
@@ -74,6 +74,6 @@ Los principios se añaden o se marcan `derogado (motivo)`; no se borra el histor
 
 | Fecha | Principio | Cambio | Motivo | Aprobación |
 | :--- | :--- | :--- | :--- | :--- |
-| 2026-12-19 | `P-01`–`P-06` | Constitución v2 y mapa `docs/` | Separar operación de agentes, propiedad documental y trazabilidad de origen | Pendiente |
-| 2026-12-19 | `P-05`, `P-06` | Constitución v3: actores, estados y Mermaid | Incorporar `ACT-*`/`EST-*` y reservar HTML para carriles de implementación según `DEC-007` | Pendiente |
-| 2026-12-19 | `P-05`, `P-06` | Constitución v4: trazabilidad inversa, índice único y validador canónico | Corregir vínculos RN↔RF/CU, registrar `DEC-P06`/`DEC-P07` y hacer reproducible la validación | Pendiente |
+| 2026-12-19 | `P-01`–`P-06` | Constitución v2 y mapa `docs/` | Separar operación de agentes, propiedad documental y trazabilidad de origen | Aprobado (Kevin · 2026-12-20) |
+| 2026-12-19 | `P-05`, `P-06` | Constitución v3: actores, estados y Mermaid | Incorporar `ACT-*`/`EST-*` y reservar HTML para carriles de implementación según `DEC-007` | Aprobado (Kevin · 2026-12-20) |
+| 2026-12-19 | `P-05`, `P-06` | Constitución v4: trazabilidad inversa, índice único y validador canónico | Corregir vínculos RN↔RF/CU, registrar `DEC-P06`/`DEC-P07` y hacer reproducible la validación | Aprobado (Kevin · 2026-12-20) |

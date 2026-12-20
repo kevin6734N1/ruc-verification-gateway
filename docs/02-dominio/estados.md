@@ -1,6 +1,6 @@
 # EST — Estados de dominio
 
-Estado: `propuesto · pendiente de aprobación`. Son **estados lógicos de procesamiento**, no enumeraciones ni tablas físicas. Sus nombres y transiciones se derivan de `F-001` y de las `RN-*` citadas; lo que no está definido queda señalado.
+Estado: `aprobado (Kevin · 2026-12-20)`. Son **estados lógicos de procesamiento**, no enumeraciones ni tablas físicas. Sus nombres y transiciones se derivan de `F-001`, las `RN-*` y `DEC-P07`.
 
 ## EST-01 · Ciclo de vida de EntradaCache
 
@@ -10,7 +10,7 @@ Estado: `propuesto · pendiente de aprobación`. Son **estados lógicos de proce
 
 | Estado | Significado lógico | Origen / límite |
 | :--- | :--- | :--- |
-| `AUSENTE` | No hay una entrada vigente disponible para responder. Es el estado inicial de modelado y el resultado de invalidar una entrada vigente. | propuesta derivada de `RN-03` y `RN-10` |
+| `AUSENTE` | No hay una entrada vigente disponible para responder. Es el estado inicial de modelado y el resultado de invalidar una entrada vigente. | modelo lógico aprobado derivado de `RN-03` y `RN-10` |
 | `VIGENTE` | Existe una respuesta válida cuyo TTL no ha vencido y puede producir `HIT_CACHE`. | `RN-03`, `RN-05` |
 | `EXPIRADA` | El TTL venció; la siguiente consulta la trata como falta de respuesta vigente y consulta al padrón. | `RN-04`; `F-001 p.2 §3.3` |
 
@@ -41,7 +41,7 @@ stateDiagram-v2
 | Estado | Significado lógico | Origen / límite |
 | :--- | :--- | :--- |
 | `RECIBIDO` | Una entrega del evento llega al proceso de auditoría. | `F-001 p.2 §3.5` |
-| `PENDIENTE` | Evento legible y nuevo que espera persistencia asíncrona. | propuesta de modelado derivada de `RN-12` |
+| `PENDIENTE` | Evento legible y nuevo que espera persistencia asíncrona. | modelo lógico aprobado derivado de `RN-12` y `DEC-P07` |
 | `DUPLICADO` | El `eventId` ya fue procesado; esa entrega no crea otro registro. | `RN-08` |
 | `EN_DLT` | Mensaje corrupto o ilegible aislado sin bloquear los demás. | `RN-09` |
 | `PERSISTIDO` | Registro histórico creado una vez; es inmutable. | `RN-08`, `RN-12` |
@@ -58,6 +58,8 @@ stateDiagram-v2
     RECIBIDO --> DUPLICADO : eventId ya procesado · RN-08
     RECIBIDO --> PENDIENTE : evento legible y nuevo
     PENDIENTE --> PERSISTIDO : persistir una vez · RN-08 y RN-12
+    PENDIENTE --> PENDIENTE : fallo transitorio (hasta 3 reintentos 1s/2s/4s) · DEC-P07
+    PENDIENTE --> EN_DLT : reintentos agotados · DEC-P07
     DUPLICADO --> [*]
     EN_DLT --> [*]
     PERSISTIDO --> [*]
@@ -66,4 +68,4 @@ stateDiagram-v2
 - `PENDIENTE` hace explícita la espera asíncrona; no implica una tabla o cola física adicional.
 - `DUPLICADO` y `EN_DLT` son resultados terminales de esa entrega; no significan borrar el evento original ni el historial.
 - `PERSISTIDO` no tiene transiciones salientes porque el historial es inmutable (`RN-12`).
-- El fallo de persistencia desde `PENDIENTE` no está definido en `F-001`; queda pendiente en `DEC-P07` y no se modela una transición para ese caso.
+- Ante fallo de persistencia desde `PENDIENTE`, se ejecutan 3 reintentos (`1s`, `2s`, `4s`) y luego se desvía a `EN_DLT` con el motivo del error (`DEC-P07`).

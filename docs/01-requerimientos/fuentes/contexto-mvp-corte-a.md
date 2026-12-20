@@ -5,8 +5,8 @@
 | Tipo | Transcripción de trabajo del PDF suministrado por Kevin |
 | Documento original | [PDF original en la raíz del proyecto](../../../Contexto%20MVP%20Gateway%20de%20Verificaci%C3%B3n%20de%20Terceros%20%28Corte%20A%29.pdf) |
 | Páginas | 3 |
-| Estado | `propuesto` |
-| Aprobación | pendiente |
+| Estado | `aprobado` |
+| Aprobación | Kevin · 2026-12-20 |
 | Contraste | texto extraído fiel · 2026-12-19 |
 | Precedencia | Si esta transcripción discrepa del PDF original, manda el PDF original |
 

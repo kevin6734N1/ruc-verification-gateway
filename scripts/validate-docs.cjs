@@ -300,6 +300,14 @@ assert(!/\.minimax|Users[\\/]kevin/i.test(allText + agents), 'Hay rutas locales 
 assert(!/(api[_-]?key|secret|password|token|credential)\s*[:=]\s*['\"]?[A-Za-z0-9_/-]{8,}|BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}/i.test(allText), 'Posible secreto en documentación');
 checks.push('CRLF, caracteres, erratas, portabilidad y secretos verificados');
 
+const decPRows = read('docs/01-requerimientos/decisiones.md')
+  .split(/\r?\n/)
+  .filter(line => /^\| `DEC-P\d{2}` \|/.test(line));
+const pendingDecisions = decPRows.filter(line => {
+  const status = cells(line).filter(Boolean).at(-1);
+  return !/aprobado/i.test(status);
+}).length;
+
 const report = {
   status: 'passed',
   scope: 'Integridad referencial, RN↔RF/CU bidireccional, simetría RF↔CU, índice raíz, enlaces y comprobación estática básica de Mermaid; no sustituye parse/render con Mermaid ni revisión semántica contra F-001',
@@ -317,7 +325,8 @@ const report = {
     actors: 4,
     entities: 7,
     states: 2,
-    pendingDecisions: 7
+    pendingDecisions,
+    resolvedDecisions: decPRows.length - pendingDecisions
   },
   checks,
   warnings: missingHistorical.map(rel => `Borrador local no disponible: ${rel}`)
