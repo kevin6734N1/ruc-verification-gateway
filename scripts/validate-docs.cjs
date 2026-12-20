@@ -27,7 +27,7 @@ const groups = [
   { prefix: 'ACT', ids: range(1, 4, 2), file: 'docs/01-requerimientos/actores.md', pattern: id => `| \`${id}\` |`, matrix: true, sourceLine: true },
   { prefix: 'ENT', ids: range(1, 7, 3), file: 'docs/02-dominio/entidades.md', pattern: id => `## ${id} ·`, matrix: true, sourceBlock: true },
   { prefix: 'EST', ids: range(1, 2, 2), file: 'docs/02-dominio/estados.md', pattern: id => `## ${id} ·`, matrix: true, sourceBlock: true },
-  { prefix: 'DEC', ids: range(1, 7, 3), file: 'docs/01-requerimientos/decisiones.md', pattern: id => `| \`${id}\` |` },
+  { prefix: 'DEC', ids: range(1, 8, 3), file: 'docs/01-requerimientos/decisiones.md', pattern: id => `| \`${id}\` |` },
   { prefix: 'DEC-P', ids: range(1, 7, 2), file: 'docs/01-requerimientos/decisiones.md', pattern: id => `| \`${id}\` |` },
   { prefix: 'P', ids: range(1, 6, 2), file: 'docs/00-constitucion.md', pattern: id => `| \`${id}\` |` }
 ];
@@ -221,24 +221,12 @@ for (const diagram of mermaidDiagrams) balancedMermaid(diagram.id, diagram.code)
 checks.push('Mermaid: delimitadores y comillas balanceados en los 7 bloques');
 
 assert.equal(htmlFiles.length, 0, 'No debe quedar HTML de diagramas en docs/');
-const historicalFiles = [
-  'output/borradores/2026-12-19-diagramas-html/01-requerimientos/diagramas/flujo-verificacion.html',
-  'output/borradores/2026-12-19-diagramas-html/01-requerimientos/diagramas/flujo-invalidacion.html',
-  'output/borradores/2026-12-19-diagramas-html/01-requerimientos/diagramas/flujo-auditoria.html',
-  'output/borradores/2026-12-19-diagramas-html/02-dominio/diagramas/modelo-entidades.html',
-  'output/borradores/2026-12-19-previo-a-trazabilidad/constitution.md',
-  'output/borradores/2026-12-19-previo-a-trazabilidad/specs/001-verificacion-terceros/spec.md'
-];
-const missingHistorical = historicalFiles.filter(rel => !exists(rel));
 const outputRoot = path.join(root, 'output');
 const activeOutputScripts = fs.existsSync(outputRoot) ? walk(outputRoot).filter(file =>
   /\.(cjs|js)$/.test(file) && !file.includes(`${path.sep}borradores${path.sep}`)
 ) : [];
 assert.deepEqual(activeOutputScripts, [], 'Hay scripts activos en output/; el validador canónico debe estar en scripts/');
-const preservationMessage = missingHistorical.length === 0
-  ? 'borradores locales preservados'
-  : `${missingHistorical.length} borradores locales ausentes; advertencia para esta máquina`;
-checks.push(`HTML de negocio ausente de docs/; ${preservationMessage}`);
+checks.push('HTML de negocio ausente de docs/');
 
 for (const match of allText.matchAll(/\b(?:RNF|RN|RF|CU|ENT|EST|ACT|DEC|D|F|P)-\d{2,3}\b/g)) {
   assert(defined.has(match[0]), `Referencia sin definición: ${match[0]}`);
@@ -283,22 +271,49 @@ for (const prefix of ['RN', 'RF', 'RNF', 'CU', 'ACT', 'ENT', 'EST', 'D', 'F', 'D
 checks.push(`Índice raíz: ${indexedFiles.size} documentos enlazados y glosario de prefijos verificado`);
 checks.push('Enlaces relativos y anclas D-001–D-007 verificados');
 
-assert.deepEqual(fs.readdirSync(path.join(docsRoot, '04-spec')), ['README.md']);
+const specRoot = path.join(docsRoot, '04-spec');
+const specEntries = fs.readdirSync(specRoot, { withFileTypes: true });
+const specDirs = specEntries.filter(entry => entry.isDirectory()).map(entry => entry.name);
+assert.deepEqual(
+  specEntries.filter(entry => !entry.isDirectory()).map(entry => entry.name),
+  ['README.md'],
+  'docs/04-spec solo debe contener README.md y carpetas de spec'
+);
+specDirs.sort();
+for (const dir of specDirs) {
+  assert(/^\d{3}-[a-z0-9-]+$/.test(dir), `Carpeta de spec con nombre inválido: ${dir}`);
+  const specFile = path.join(specRoot, dir, 'spec.md');
+  assert(fs.existsSync(specFile), `Falta ${dir}/spec.md`);
+  const number = dir.slice(0, 3);
+  assert(
+    fs.readFileSync(specFile, 'utf8').startsWith(`# SPEC — \`${number}\``),
+    `${dir}/spec.md no declara el número ${number}`
+  );
+}
+const specNumbers = specDirs.map(dir => dir.slice(0, 3));
+assert.deepEqual(
+  specNumbers,
+  specNumbers.map((_, index) => String(index + 1).padStart(3, '0')),
+  'Las specs canónicas deben tener números únicos y correlativos desde 001'
+);
 assert(!exists('constitution.md'));
 assert(!exists('specs'));
 assert(read('.gitignore').split(/\r?\n/).includes('output/'));
 assert(exists('Contexto MVP Gateway de Verificación de Terceros (Corte A).pdf'));
-checks.push('Spec nueva ausente y PDF original presente; la preservación local se informa por separado');
+checks.push(`Specs canónicas: ${specDirs.length} (${specDirs.join(', ')}); PDF original presente`);
 
-const agents = read('AGENTS.md');
-assert(!/(?<!\r)\n/.test(agents), 'AGENTS.md perdió CRLF');
+const hasAgents = exists('AGENTS.md');
+const agents = hasAgents ? read('AGENTS.md') : '';
+if (hasAgents) assert(!/(?<!\r)\n/.test(agents), 'AGENTS.md perdió CRLF');
 assert(!/[\u00AD\u0400-\u04FF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(allText + agents), 'Hay caracteres extraños en la documentación');
 for (const bad of ['functional', 'malformed', 'assume', 'Média', 'exigida', 'Redefinoirlas', 'campos propuestas', 'reservarl', 'la formato', 'Aprobar constitution']) {
   assert(!new RegExp(bad, 'i').test(allText), `Erratas pendiente: ${bad}`);
 }
 assert(!/\.minimax|Users[\\/]kevin/i.test(allText + agents), 'Hay rutas locales del usuario en documentación versionada');
 assert(!/(api[_-]?key|secret|password|token|credential)\s*[:=]\s*['\"]?[A-Za-z0-9_/-]{8,}|BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}/i.test(allText), 'Posible secreto en documentación');
-checks.push('CRLF, caracteres, erratas, portabilidad y secretos verificados');
+checks.push(hasAgents
+  ? 'CRLF de AGENTS.md; caracteres, erratas, portabilidad y secretos verificados'
+  : 'Caracteres, erratas, portabilidad y secretos verificados; AGENTS.md local ausente');
 
 const decPRows = read('docs/01-requerimientos/decisiones.md')
   .split(/\r?\n/)
@@ -329,7 +344,7 @@ const report = {
     resolvedDecisions: decPRows.length - pendingDecisions
   },
   checks,
-  warnings: missingHistorical.map(rel => `Borrador local no disponible: ${rel}`)
+  warnings: []
 };
 fs.mkdirSync(outputRoot, { recursive: true });
 fs.writeFileSync(path.join(outputRoot, 'validacion-documentacion-mermaid.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf8');

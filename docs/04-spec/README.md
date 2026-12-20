@@ -1,9 +1,9 @@
-# 04 — Spec
+# 04 — Specs
 
 Estado: `borrador`.
 
-No se ha creado una spec nueva. La anterior quedó preservada como borrador no aprobado en `output/borradores/2026-12-19-previo-a-trazabilidad/specs/001-verificacion-terceros/spec.md` y no es fuente de requisitos.
+- [SPEC 001 · Verificación de terceros · MVP del gateway RUC](001-verificacion-terceros/spec.md) — `borrador · pendiente de aprobación de Kevin`.
 
-El orden obligatorio es el de [docs/00-constitucion.md](../00-constitucion.md), §4. La constitución, `DEC-P01`–`DEC-P07` y los documentos base quedaron aprobados el 2026-12-20; esta carpeta está lista para que Kevin redacte la spec.
+La spec 001 se redactó sobre las fuentes aprobadas y cita sus IDs; no introduce comportamiento nuevo. El orden obligatorio es el de [docs/00-constitucion.md](../00-constitucion.md), §4: primero se aprueba la spec y después se definen arquitectura, ADR y plan.
 
-Cada historia y requisito de la futura spec deberá citar los IDs de origen; no podrá introducir comportamiento nuevo por redactar la spec.
+**Numeración:** sigue `DEC-008`: solo las specs canónicas versionadas reciben un número correlativo; los borradores locales no participan en la secuencia.

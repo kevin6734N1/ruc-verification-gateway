@@ -2,7 +2,7 @@
 
 Base documental para definir un **Gateway de Verificación de Terceros por RUC** en Perú. El proyecto pretende centralizar la consulta a un padrón SOAP/XML, reutilizar respuestas temporales y conservar trazabilidad de las verificaciones mediante eventos y auditoría asíncrona.
 
-> **Estado actual:** constitución, fuente `F-001`, decisiones `DEC-P01`–`DEC-P07`, requerimientos y modelo de dominio **aprobados por Kevin (2026-12-20)**. Este repositorio contiene documentación y validación documental; **no contiene todavía la implementación del gateway, la spec, OpenAPI, ADR ni frontend**. La spec y los ADRs quedan a cargo de Kevin.
+> **Estado actual:** constitución, fuente `F-001`, decisiones `DEC-P01`–`DEC-P07`, requerimientos y modelo de dominio **aprobados por Kevin (2026-12-20)**. Existe la [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) en **borrador, pendiente de aprobación de Kevin**. Este repositorio contiene documentación y validación documental; **no contiene todavía la implementación del gateway, OpenAPI, ADR ni frontend**. Los ADR quedan a cargo de Kevin.
 
 ## Qué es y para qué
 
@@ -17,6 +17,7 @@ La fuente de contexto es `F-001`, compuesta por el PDF de la raíz y su transcri
 - Reglas de negocio (`RN`), requisitos funcionales y no funcionales (`RF`/`RNF`), casos de uso (`CU`) y actores (`ACT`).
 - Entidades (`ENT`), estados lógicos (`EST`) y matrices de trazabilidad.
 - Diagramas `D-001`–`D-007` en Mermaid dentro de sus documentos dueños.
+- Spec 001 del MVP en borrador, pendiente de aprobación.
 - Un validador local para referencias, enlaces, matrices, simetría RF↔CU y comprobación estática básica de Mermaid.
 
 ## Cómo usarlo
@@ -25,7 +26,7 @@ La fuente de contexto es `F-001`, compuesta por el PDF de la raíz y su transcri
 
 Empieza por el [índice de documentación](docs/README.md) y por la [constitución](docs/00-constitucion.md), especialmente su sección 4. Después revisa los requisitos, el dominio y las [decisiones](docs/01-requerimientos/decisiones.md).
 
-El orden restante es: redactar spec → definir arquitectura/ADR y plan → descomponer tareas → implementar. La numeración de carpetas no permite saltarse esas aprobaciones.
+El orden restante es: revisar y aprobar la spec 001 → definir arquitectura/ADR y plan → descomponer tareas → implementar. La numeración de carpetas no permite saltarse esas aprobaciones.
 
 ### 2. Ejecutar la validación documental
 
@@ -48,9 +49,9 @@ Para ver los diagramas, abre los Markdown con un visor compatible con Mermaid. H
 | `docs/01-requerimientos/` | Fuente, decisiones, actores, RN/RF/RNF, casos de uso y matrices |
 | `docs/02-dominio/` | Entidades, estados y sus diagramas |
 | `docs/03-arquitectura/` | Arquitectura futura y ADR; actualmente sin ADR aprobados |
-| `docs/04-spec/` | Spec a cargo de Kevin; todavía no redactada |
+| `docs/04-spec/` | Spec 001 en borrador; pendiente de aprobación de Kevin |
 | `scripts/validate-docs.cjs` | Validador reproducible de la documentación |
 
 ## Siguiente paso
 
-`DEC-P01`–`DEC-P07`, la constitución y los documentos base quedaron aprobados el `2026-12-20`. El siguiente paso es que Kevin redacte la spec en `docs/04-spec/` y los ADR en `docs/03-arquitectura/` (Keycloak queda diferido a una fase posterior, previsto junto con la infraestructura en una segunda máquina con Linux Mint y Docker Engine).
+`DEC-P01`–`DEC-P07`, la constitución y los documentos base quedaron aprobados el `2026-12-20`. El siguiente paso es que Kevin revise y apruebe la [spec 001](docs/04-spec/001-verificacion-terceros/spec.md); después se definirán los ADR en `docs/03-arquitectura/` y el plan (Keycloak queda diferido a una fase posterior, previsto junto con la infraestructura en una segunda máquina con Linux Mint y Docker Engine).
