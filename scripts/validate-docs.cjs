@@ -27,7 +27,7 @@ const groups = [
   { prefix: 'ACT', ids: range(1, 4, 2), file: 'docs/01-requerimientos/actores.md', pattern: id => `| \`${id}\` |`, matrix: true, sourceLine: true },
   { prefix: 'ENT', ids: range(1, 7, 3), file: 'docs/02-dominio/entidades.md', pattern: id => `## ${id} ·`, matrix: true, sourceBlock: true },
   { prefix: 'EST', ids: range(1, 2, 2), file: 'docs/02-dominio/estados.md', pattern: id => `## ${id} ·`, matrix: true, sourceBlock: true },
-  { prefix: 'DEC', ids: range(1, 8, 3), file: 'docs/01-requerimientos/decisiones.md', pattern: id => `| \`${id}\` |` },
+  { prefix: 'DEC', ids: range(1, 7, 3), file: 'docs/01-requerimientos/decisiones.md', pattern: id => `| \`${id}\` |` },
   { prefix: 'DEC-P', ids: range(1, 7, 2), file: 'docs/01-requerimientos/decisiones.md', pattern: id => `| \`${id}\` |` },
   { prefix: 'P', ids: range(1, 6, 2), file: 'docs/00-constitucion.md', pattern: id => `| \`${id}\` |` }
 ];

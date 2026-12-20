@@ -1,13 +1,14 @@
 # SPEC — `001` · Verificación de terceros · MVP del gateway RUC
 
-> Documento dueño del QUÉ y del PORQUÉ. Estado de trabajo: borrador pendiente de revisión y aprobación de Kevin. La arquitectura, los contratos físicos, la infraestructura y las tareas se definirán después en sus artefactos correspondientes.
+> Documento dueño del QUÉ y del PORQUÉ. Estado: aprobada por Kevin el 2026-12-20. La arquitectura, los contratos físicos, la infraestructura y las tareas se definirán después en ADR/plan y sus artefactos correspondientes.
 
 ## 1. Contexto y problema
 
 | Campo | Valor |
 | :--- | :--- |
 | Feature | `001 · Verificación de terceros` |
-| Estado | `borrador · pendiente de aprobación de Kevin` |
+| Estado | `aprobada` |
+| Aprobación | Kevin · mensaje · 2026-12-20 |
 | Dueño del negocio | Kevin |
 | Versión / fecha | `v1 · 2026-12-20` |
 | Constitución aplicada | [`docs/00-constitucion.md`](../../00-constitucion.md) · `v4` |
@@ -136,7 +137,7 @@ Se necesita una capacidad central que estandarice la verificación, reutilice te
 * Métricas de producción, disponibilidad bajo carga real o percentiles no aprobados; los únicos criterios cuantificados son los de laboratorio citados por `RNF-01`–`RNF-05` y `DEC-P05`.
 * Filtros u ordenaciones de auditoría adicionales a los aprobados (`RF-09`, `CU-03`, `DEC-P05`).
 * Borrado automático del historial en el MVP (`DEC-P05`, `RN-12`).
-* Selección tecnológica, topología, hosts, puertos, variables de entorno, comparación de alternativas de despliegue, contratos físicos y tareas: se resolverán en ADR/plan después de aprobar esta spec, según la constitución §4.
+* Selección tecnológica, topología, hosts, puertos, variables de entorno, comparación de alternativas de despliegue, contratos físicos y tareas: se resolverán en ADR/plan, según la constitución §4.
 * Instalación de dependencias, preparación de homelab o despliegue como parte de esta entrega documental.
 * Modificación de la lógica interna del padrón externo; `ACT-03` es una fuente autoritativa externa.
 * **Intocables:** las fuentes aprobadas `F-001`, `DEC-*`, `RN-*`, `RF-*`, `RNF-*`, `CU-*`, `ACT-*`, `ENT-*` y `EST-*`; cualquier cambio debe realizarse en su documento dueño y propagarse por trazabilidad, no solo aquí.
@@ -155,4 +156,5 @@ Se necesita una capacidad central que estandarice la verificación, reutilice te
 
 | Fecha | Requisito | Antes → después | Motivo | Commit |
 | :--- | :--- | :--- | :--- | :--- |
-| 2026-12-20 | `R-01`–`R-19` | Sin spec canónica → borrador inicial `001` | Primera spec canónica del MVP según `DEC-008`; formalizar el MVP sobre las fuentes aprobadas | Sin commit · pendiente de autorización |
+| 2026-12-20 | `R-01`–`R-19` | Sin spec canónica → borrador inicial `001` | Primera spec canónica del MVP; formalizar el MVP sobre las fuentes aprobadas | `076c06f` |
+| 2026-12-20 | SPEC 001 · `R-01`–`R-19` | Borrador versionado en `076c06f` → aprobada | Kevin aprobó la spec; habilita ADR/plan, no tasks ni implementación | Commit correctivo de simplificación documental |

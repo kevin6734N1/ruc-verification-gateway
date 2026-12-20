@@ -65,8 +65,8 @@ La numeración de carpetas ordena la lectura; no permite saltarse las aprobacion
 
 - Los borradores previos no aprobados (una constitución anterior y una spec anterior) se preservan solo en local, en `output/`; no se versionan ni son fuentes aprobadas.
 - Los HTML anteriores de `D-001`–`D-004` se preservan solo en local, en `output/`; no se versionan. La versión Mermaid con actores y estados quedó `aprobada` (`Kevin · 2026-12-20`), con validación reproducible mediante `scripts/validate-docs.cjs` y resultados locales en `output/`.
-- No existe una spec aprobada ni un plan aprobado.
-- La constitución, `F-001`, `DEC-P01`–`DEC-P07` y las fuentes de requisitos y dominio quedaron aprobadas el `2026-12-20`; la spec (`docs/04-spec/`) y los ADR (`docs/03-arquitectura/`) quedan a cargo de Kevin.
+- La spec 001 quedó aprobada por Kevin el `2026-12-20`; no existe un plan aprobado.
+- La constitución, `F-001`, `DEC-P01`–`DEC-P07` y las fuentes de requisitos y dominio quedaron aprobadas el `2026-12-20`; los ADR (`docs/03-arquitectura/`) y el plan quedan pendientes.
 
 ## 6. Enmiendas
 

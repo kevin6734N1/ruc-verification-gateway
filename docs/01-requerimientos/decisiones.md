@@ -13,7 +13,6 @@ Este documento es el dueño de las decisiones de Kevin y de las preguntas que de
 | `DEC-005` | Los diagramas usarán el estilo visual por defecto de `diagram-design`. | Decisión histórica de estilo para los HTML; ya no aplica a los diagramas Mermaid. | Kevin · cuestionario · 2026-12-19 | `obsoleto · sustituido por DEC-007` |
 | `DEC-006` | `D-001`–`D-003` serán flowcharts y `D-004` un ER en HTML autocontenido. | Formato histórico descartado y guardado localmente en `output/`; no es el formato vigente. | Kevin · cuestionario · 2026-12-19 | `obsoleto · sustituido por DEC-007` |
 | `DEC-007` | Los diagramas UML de flujos, actores, entidades y estados se embeben en Mermaid dentro del `.md` dueño. | HTML queda reservado para diagramas de carriles de implementación en `docs/03-arquitectura/`; los HTML anteriores quedan descartados y guardados localmente en `output/`. | Kevin · mensaje · 2026-12-19 | `aprobado` |
-| `DEC-008` | La numeración `NNN` ordena las specs canónicas versionadas por orden de creación. | Solo `docs/04-spec/<NNN>-<area>/` recibe número canónico; los borradores locales de `output/` no participan en la secuencia ni son fuentes aprobadas. | Kevin · mensaje · 2026-12-20 | `aprobado` |
 
 ## Preguntas resueltas (valores MVP de laboratorio)
 
@@ -29,5 +28,5 @@ Este documento es el dueño de las decisiones de Kevin y de las preguntas que de
 
 ## Regla de uso
 
-- Las referencias `DEC-001`–`DEC-004`, `DEC-007`, `DEC-008` y `DEC-P01`–`DEC-P07` están aprobadas dentro de su alcance de laboratorio/MVP; `DEC-005` y `DEC-006` quedan solo como historial obsoleto.
+- Las referencias `DEC-001`–`DEC-004`, `DEC-007` y `DEC-P01`–`DEC-P07` están aprobadas dentro de su alcance de laboratorio/MVP; `DEC-005` y `DEC-006` quedan solo como historial obsoleto.
 - Los valores de `DEC-P05` y el contrato simulado de `DEC-P01` son parámetros de laboratorio para pruebas con mocks, no parámetros de producción.
