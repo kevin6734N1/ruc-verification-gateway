@@ -180,7 +180,7 @@ const diagramSpecs = {
   'D-005': { file: 'docs/01-requerimientos/actores.md', type: 'flowchart LR' },
   'D-006': { file: 'docs/02-dominio/estados.md', type: 'stateDiagram-v2' },
   'D-007': { file: 'docs/02-dominio/estados.md', type: 'stateDiagram-v2' },
-  'D-008': { file: 'docs/04-spec/001-verificacion-terceros/spec.md', type: 'flowchart LR' }
+  'D-008': { file: 'docs/04-spec/001-verificacion-terceros/spec.md', type: 'flowchart TB' }
 };
 const mermaidDiagrams = [];
 for (const [id, spec] of Object.entries(diagramSpecs)) {
@@ -193,7 +193,8 @@ for (const [id, spec] of Object.entries(diagramSpecs)) {
   const end = content.indexOf('```', start);
   assert(end > start, `Bloque Mermaid sin cierre en ${id}`);
   const code = content.slice(start, end).trim();
-  assert(code.startsWith(spec.type), `${id}: se esperaba ${spec.type}`);
+  const diagramType = code.split(/\r?\n/).find(line => line.trim() && !line.trim().startsWith('%%'));
+  assert(diagramType.startsWith(spec.type), `${id}: se esperaba ${spec.type}`);
   assert(matrices.includes(`\`${id}\``), `${id} no aparece en matrices.md`);
   defined.add(id);
   mermaidDiagrams.push({ id, file: spec.file, code });

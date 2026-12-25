@@ -48,7 +48,8 @@ Se necesita una capacidad central que estandarice la verificación, reutilice te
 **Vista general del MVP.** Vista derivada de `ACT-01`–`ACT-04`, `CU-01`–`CU-05`, `RF-02`–`RF-10`, `RN-01`–`RN-14`, `RNF-01`, `RNF-03`, `RNF-04`, `ENT-002`–`ENT-007`, `EST-01`, `EST-02` y `DEC-P04`–`DEC-P08`; no añade reglas ni stack.
 
 ```mermaid
-flowchart LR
+%%{init: {"themeVariables": {"fontSize": "18px"}, "flowchart": {"nodeSpacing": 55, "rankSpacing": 75}} }%%
+flowchart TB
     A["ACT-01 · CONSUMER"] -->|CU-01| B["Autenticar + validar RUC<br/>iniciar latenciaMs · DEC-P04"]
     B -. "Rechazo · RN-02 / RNF-03" .-> J["400 / 401 / 403<br/>sin evento"]
     B -->|Acceso y formato válidos| C[(ENT-002 · Caché)]
@@ -196,8 +197,9 @@ flowchart LR
 | :--- | :--- | :--- | :--- | :--- |
 | 2026-12-20 | `R-01`–`R-19` | Sin spec canónica → borrador inicial `001` | Primera spec canónica del MVP; formalizar el MVP sobre las fuentes aprobadas | `076c06f` |
 | 2026-12-20 | SPEC 001 · `R-01`–`R-19` | Borrador versionado en `076c06f` → aprobada | Kevin aprobó la spec; habilita ADR/plan, no tasks ni implementación | Commit correctivo de simplificación documental |
-| 2026-12-24 | `R-17` | Trazabilidad sin `ENT-007` → se incorpora `ENT-007` | Alinear la referencia con `DEC-P07` y la ampliación de `ENT-007`/`EN_DLT`; aclaración sin cambio de comportamiento | Sin commit |
-| 2026-12-24 | `R-07`, `R-13`, `R-16` | Publicación ambigua y `latenciaMs` sin frontera → publicación previa con `503` y caché conservada (`DEC-P08`), y medición según `DEC-P04` | Kevin aprobó la opción A para laboratorio y la definición de latencia; outbox queda fuera del MVP | Sin commit |
-| 2026-12-24 | `R-07`, `R-16` | `503` sin distinguir el resultado → garantía de ausencia de evento solo para fallo confirmado; timeout incierto derivado a ADR/plan | Evitar prometer que un timeout demuestra que el broker no recibió el evento | Sin commit |
-| 2026-12-24 | `D-008` | Sin vista general → vista Mermaid derivada de actores, flujos, publicación, auditoría y métricas | Facilitar la lectura de la spec sin cambiar comportamiento; explicitar que DLT no integra `ENT-005` ni las métricas | Sin commit |
-| 2026-12-24 | `D-008` | Vista general → ajustes de legibilidad sugeridos por Verifier | Rotular caminos, incluir `ENT-006` y precisar las citas; cambios presentacionales sin alterar reglas | Sin commit |
+| 2026-12-24 | `R-17` | Trazabilidad sin `ENT-007` → se incorpora `ENT-007` | Alinear la referencia con `DEC-P07` y la ampliación de `ENT-007`/`EN_DLT`; aclaración sin cambio de comportamiento | `cd27b02` |
+| 2026-12-24 | `R-07`, `R-13`, `R-16` | Publicación ambigua y `latenciaMs` sin frontera → publicación previa con `503` y caché conservada (`DEC-P08`), y medición según `DEC-P04` | Kevin aprobó la opción A para laboratorio y la definición de latencia; outbox queda fuera del MVP | `cd27b02` |
+| 2026-12-24 | `R-07`, `R-16` | `503` sin distinguir el resultado → garantía de ausencia de evento solo para fallo confirmado; timeout incierto derivado a ADR/plan | Evitar prometer que un timeout demuestra que el broker no recibió el evento | `cd27b02` |
+| 2026-12-24 | `D-008` | Sin vista general → vista Mermaid derivada de actores, flujos, publicación, auditoría y métricas | Facilitar la lectura de la spec sin cambiar comportamiento; explicitar que DLT no integra `ENT-005` ni las métricas | `cd27b02` |
+| 2026-12-24 | `D-008` | Vista general → ajustes de legibilidad sugeridos por Verifier | Rotular caminos, incluir `ENT-006` y precisar las citas; cambios presentacionales sin alterar reglas | `cd27b02` |
+| 2026-12-24 | `D-008` | Orientación horizontal → vertical, fuente y espaciado ampliados | Mejorar la lectura del diagrama sin cambiar sus nodos ni relaciones | Este commit |
