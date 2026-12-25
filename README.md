@@ -2,7 +2,7 @@
 
 Base documental para definir un **Gateway de Verificación de Terceros por RUC** en Perú. El proyecto pretende centralizar la consulta a un padrón SOAP/XML, reutilizar respuestas temporales y conservar trazabilidad de las verificaciones mediante eventos y auditoría asíncrona.
 
-> **Estado actual:** constitución, fuente `F-001`, decisiones vigentes, requerimientos, modelo de dominio y [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) **aprobados por Kevin (2026-12-20)**. Este repositorio contiene documentación y validación documental; **no contiene todavía la implementación del gateway, OpenAPI, ADR, plan ni frontend**. Los ADR y el plan quedan pendientes.
+> **Estado actual:** constitución, fuente `F-001`, decisiones vigentes, requerimientos, modelo de dominio y [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) **aprobados por Kevin (2026-12-20)**, con decisiones de laboratorio y spec `v1.1` actualizadas y aprobadas el **2026-12-24**. Este repositorio contiene documentación y validación documental; **no contiene todavía la implementación del gateway, OpenAPI, ADR, plan ni frontend**. Los ADR y el plan quedan pendientes.
 
 ## Qué es y para qué
 
@@ -13,11 +13,11 @@ La fuente de contexto es `F-001`, compuesta por el PDF de la raíz y su transcri
 ## Qué contiene esta versión
 
 - Constitución, propiedad documental y orden obligatorio de trabajo.
-- Fuente `F-001`, decisiones `DEC-*` y preguntas `DEC-P01`–`DEC-P07` ya resueltas.
+- Fuente `F-001`, decisiones `DEC-*` y preguntas `DEC-P01`–`DEC-P08` ya resueltas.
 - Reglas de negocio (`RN`), requisitos funcionales y no funcionales (`RF`/`RNF`), casos de uso (`CU`) y actores (`ACT`).
 - Entidades (`ENT`), estados lógicos (`EST`) y matrices de trazabilidad.
-- Diagramas `D-001`–`D-007` en Mermaid dentro de sus documentos dueños.
-- Spec 001 del MVP aprobada por Kevin el 2026-12-20.
+- Diagramas `D-001`–`D-008` en Mermaid dentro de sus documentos dueños.
+- Spec 001 del MVP en `v1.1`, con la aprobación base de Kevin del 2026-12-20 y actualizaciones aprobadas el 2026-12-24.
 - Un validador local para referencias, enlaces, matrices, simetría RF↔CU y comprobación estática básica de Mermaid.
 
 ## Cómo usarlo
@@ -49,9 +49,9 @@ Para ver los diagramas, abre los Markdown con un visor compatible con Mermaid. H
 | `docs/01-requerimientos/` | Fuente, decisiones, actores, RN/RF/RNF, casos de uso y matrices |
 | `docs/02-dominio/` | Entidades, estados y sus diagramas |
 | `docs/03-arquitectura/` | Arquitectura futura y ADR; actualmente sin ADR aprobados |
-| `docs/04-spec/` | Spec 001 aprobada por Kevin el 2026-12-20 |
+| `docs/04-spec/` | Spec 001 `v1.1`; aprobación base de Kevin del 2026-12-20 y actualización del 2026-12-24 |
 | `scripts/validate-docs.cjs` | Validador reproducible de la documentación |
 
 ## Siguiente paso
 
-`DEC-P01`–`DEC-P07`, la constitución, los documentos base y la [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) quedaron aprobados el `2026-12-20`. El siguiente paso es definir los ADR en `docs/03-arquitectura/` y el plan; después se descompondrán las tareas (Keycloak queda diferido a una fase posterior, previsto junto con la infraestructura en una segunda máquina con Linux Mint y Docker Engine).
+`DEC-P01`–`DEC-P08`, la constitución y los documentos base quedaron aprobados; la [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) está en `v1.1` con actualizaciones aprobadas el `2026-12-24`. El siguiente paso es definir los ADR en `docs/03-arquitectura/` y el plan; después se descompondrán las tareas (Keycloak queda diferido a una fase posterior, previsto junto con la infraestructura en una segunda máquina con Linux Mint y Docker Engine).

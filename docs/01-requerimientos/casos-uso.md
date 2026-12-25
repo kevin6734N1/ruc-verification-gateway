@@ -1,6 +1,6 @@
 # CU — Casos de uso
 
-Estado: `aprobado (Kevin · 2026-12-20)`. Los diagramas son vistas de estos flujos; este documento es su fuente textual.
+Estado: `aprobado (Kevin · 2026-12-20)`; actualizaciones aprobadas (Kevin · 2026-12-24). Los diagramas son vistas de estos flujos; este documento es su fuente textual.
 
 ## CU-01 · Verificar contribuyente
 
@@ -10,46 +10,55 @@ Estado: `aprobado (Kevin · 2026-12-20)`. Los diagramas son vistas de estos fluj
 | Objetivo | Obtener la situación normalizada de un tercero y el origen del dato |
 | Precondición | Consumidor autenticado según `DEC-001` con rol `CONSUMER` (`DEC-P02`) |
 | RF / RN | `RF-01`–`RF-04`, `RF-06`, `RF-11`, `RF-12` · `RN-01`–`RN-07`, `RN-11`, `RN-15`, `RN-16` |
-| Fuente | `F-001 p.2 §3.1–3.5`; `F-001 p.2 §4` |
+| Fuente | `F-001 p.2 §3.1–3.5`; `F-001 p.2 §4`; `DEC-P04`; `DEC-P08` |
 | Diagrama | `D-001 · bloque Mermaid en esta sección` |
 
 **Flujo principal**
 
 1. El consumidor solicita la verificación de un RUC.
-2. El gateway valida las 11 posiciones numéricas (`RN-01`).
+2. El gateway autentica/autoriza y valida las 11 posiciones numéricas; si superan ambos controles, comienza la medición de `latenciaMs`. La aceptación para respuesta dependerá de publicar el evento (`RNF-03`, `RN-01`, `DEC-P04`, `DEC-P08`).
 3. Busca una respuesta válida y vigente en memoria temporal (`RN-03`).
-4. Si existe, devuelve los datos con origen `HIT_CACHE` y publica el evento (`RN-07`, `RN-11`).
+4. Si existe, prepara el resultado `HIT_CACHE` y el evento con `latenciaMs`; publica el evento y devuelve los datos (`RN-07`, `RN-11`, `DEC-P04`).
 5. Si no existe o expiró, invoca al padrón con timeout y normaliza la respuesta (`RN-04`).
-6. Si la respuesta es válida, la almacena con TTL, devuelve origen `FETCHED_SOAP` y publica el evento (`RN-05`, `RN-07`, `RN-11`).
+6. Si la respuesta es válida, la almacena con TTL, prepara el resultado `FETCHED_SOAP` y el evento con `latenciaMs`; publica el evento y devuelve los datos (`RN-05`, `RN-07`, `RN-11`, `DEC-P04`).
 
 **Flujos alternos y de error**
 
 - **RUC inválido:** rechaza antes de caché, padrón o evento (`RN-02`).
-- **Fallo, timeout o XML inesperado:** notifica el error, no almacena en caché y publica el evento fallido (`RN-06`, `RN-07`).
-- **RUC válido pero inexistente:** responde `404 Not Found`, no almacena en caché y publica evento con `estadoOperacion` = `NOT_FOUND` (`DEC-P03`, `DEC-P06`).
+- **Fallo, timeout o XML inesperado:** prepara y publica el evento fallido con `latenciaMs`, notifica el error y no almacena en caché (`RN-06`, `RN-07`, `DEC-P04`).
+- **RUC válido pero inexistente:** prepara y publica el evento con `estadoOperacion` = `NOT_FOUND` y `latenciaMs`, responde `404 Not Found` y no almacena en caché (`DEC-P03`, `DEC-P04`, `DEC-P06`).
+- **Fallo confirmado de publicación:** si el gateway confirma que no se pudo publicar el evento de un resultado preparado, responde `503 ProblemDetail`, no acepta la verificación para respuesta ni crea evento o registro histórico. Si un resultado válido ya quedó en caché, se conserva; un reintento puede responder `HIT_CACHE` y publicar su propio evento (`DEC-P08`).
+- **Resultado incierto de publicación:** un timeout puede ocultar una entrega previa; la reconciliación y el `eventId` para reintentos del consumidor quedan como riesgo para ADR/plan (`DEC-P08`).
 - **Campos normalizados:** mapeo mock desde `getDatosPrincipales` aprobado en `DEC-P01`.
-- **Estado de operación y códigos de error:** `OK`, `NOT_FOUND`, `ERROR_PROVEEDOR`, `TIMEOUT` y códigos HTTP `ProblemDetail` (`200`, `400`, `401`, `403`, `404`, `502`, `504`) aprobados en `DEC-P06`.
+- **Estado de operación y códigos de error:** `OK`, `NOT_FOUND`, `ERROR_PROVEEDOR`, `TIMEOUT` y códigos HTTP `ProblemDetail` (`200`, `400`, `401`, `403`, `404`, `502`, `503`, `504`) aprobados en `DEC-P06` y `DEC-P08`. El `503` no crea `estadoOperacion`.
 
-**Postcondición:** el consumidor recibe una respuesta y toda verificación aceptada deja un evento para `CU-05`; la persistencia histórica ocurre de forma asíncrona.
+**Postcondición:** toda verificación aceptada para respuesta deja un evento publicado para `CU-05`; la persistencia histórica ocurre de forma asíncrona.
 
 ### D-001
 
-**Flujo de verificación.** Vista Mermaid derivada de `CU-01`, `RN-01`–`RN-07` y `RN-11`; no añade reglas.
+**Flujo de verificación.** Vista Mermaid derivada de `CU-01`, `RN-01`–`RN-07`, `RN-11`, `DEC-P04` y `DEC-P08`; no añade reglas.
 
 ```mermaid
 flowchart TD
     A([Solicitud RUC<br/>CU-01]) --> B{RUC válido?}
     B -- "No · RN-02" --> C([Rechazar RUC<br/>sin caché, SOAP ni evento])
     B -- "Sí" --> D{Caché vigente?}
-    D -- "Sí · RN-03" --> E([Responder HIT_CACHE<br/>+ evento])
+    D -- "Sí · RN-03" --> E[Preparar HIT_CACHE<br/>y evento con latenciaMs]
     D -- "No o expiró" --> F[Consultar padrón<br/>SOAP con timeout · RN-04]
     F --> G{XML válido?}
-    G -- "Sí · RN-05" --> H[Guardar con TTL<br/>y responder FETCHED_SOAP + evento]
-    G -- "No · fallo o timeout · RN-06" --> I([Responder error 502/504<br/>sin caché + evento fallido])
-    G -- "No existe · DEC-P03" --> J([Responder 404 NOT_FOUND<br/>sin caché + evento NOT_FOUND])
+    G -- "Sí · RN-05" --> H[Guardar con TTL<br/>y preparar FETCHED_SOAP + evento]
+    G -- "No · fallo o timeout · RN-06" --> I[Preparar error 502/504<br/>sin caché + evento fallido]
+    G -- "No existe · DEC-P03" --> J[Preparar 404 NOT_FOUND<br/>sin caché + evento]
+    E --> K[Intentar publicar evento<br/>con latenciaMs · DEC-P04]
+    H --> K
+    I --> K
+    J --> K
+    K --> L{Resultado de publicación}
+    L -- "Publicado · RN-07" --> M([Devolver resultado<br/>persistencia histórica asíncrona])
+    L -- "Fallo confirmado · DEC-P08" --> N([Responder 503 ProblemDetail<br/>sin aceptar para respuesta])
 ```
 
-El contrato de respuesta, estados y códigos HTTP siguen `DEC-P01`, `DEC-P03` y `DEC-P06`.
+El contrato de respuesta, estados y códigos HTTP siguen `DEC-P01`, `DEC-P03`, `DEC-P04`, `DEC-P06` y `DEC-P08`. Si un resultado válido ya quedó en caché cuando se confirma el fallo de publicación, la entrada se conserva (`DEC-P08`). El diagrama no modela un timeout con resultado incierto; su reconciliación queda para ADR/plan.
 
 ## CU-02 · Invalidar entrada de caché
 

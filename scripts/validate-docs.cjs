@@ -28,7 +28,7 @@ const groups = [
   { prefix: 'ENT', ids: range(1, 7, 3), file: 'docs/02-dominio/entidades.md', pattern: id => `## ${id} ·`, matrix: true, sourceBlock: true },
   { prefix: 'EST', ids: range(1, 2, 2), file: 'docs/02-dominio/estados.md', pattern: id => `## ${id} ·`, matrix: true, sourceBlock: true },
   { prefix: 'DEC', ids: range(1, 7, 3), file: 'docs/01-requerimientos/decisiones.md', pattern: id => `| \`${id}\` |` },
-  { prefix: 'DEC-P', ids: range(1, 7, 2), file: 'docs/01-requerimientos/decisiones.md', pattern: id => `| \`${id}\` |` },
+  { prefix: 'DEC-P', ids: range(1, 8, 2), file: 'docs/01-requerimientos/decisiones.md', pattern: id => `| \`${id}\` |` },
   { prefix: 'P', ids: range(1, 6, 2), file: 'docs/00-constitucion.md', pattern: id => `| \`${id}\` |` }
 ];
 
@@ -179,7 +179,8 @@ const diagramSpecs = {
   'D-004': { file: 'docs/02-dominio/entidades.md', type: 'erDiagram' },
   'D-005': { file: 'docs/01-requerimientos/actores.md', type: 'flowchart LR' },
   'D-006': { file: 'docs/02-dominio/estados.md', type: 'stateDiagram-v2' },
-  'D-007': { file: 'docs/02-dominio/estados.md', type: 'stateDiagram-v2' }
+  'D-007': { file: 'docs/02-dominio/estados.md', type: 'stateDiagram-v2' },
+  'D-008': { file: 'docs/04-spec/001-verificacion-terceros/spec.md', type: 'flowchart LR' }
 };
 const mermaidDiagrams = [];
 for (const [id, spec] of Object.entries(diagramSpecs)) {
@@ -197,8 +198,8 @@ for (const [id, spec] of Object.entries(diagramSpecs)) {
   defined.add(id);
   mermaidDiagrams.push({ id, file: spec.file, code });
 }
-assert.equal(mermaidDiagrams.length, 7);
-checks.push('D-001–D-007: encabezados, tipos Mermaid y trazabilidad verificados');
+assert.equal(mermaidDiagrams.length, 8);
+checks.push('D-001–D-008: encabezados, tipos Mermaid y trazabilidad verificados');
 
 function balancedMermaid(id, code) {
   const stack = [];
@@ -218,7 +219,7 @@ function balancedMermaid(id, code) {
   assert.equal(stack.length, 0, `${id}: delimitadores sin cerrar`);
 }
 for (const diagram of mermaidDiagrams) balancedMermaid(diagram.id, diagram.code);
-checks.push('Mermaid: delimitadores y comillas balanceados en los 7 bloques');
+checks.push('Mermaid: delimitadores y comillas balanceados en los 8 bloques');
 
 assert.equal(htmlFiles.length, 0, 'No debe quedar HTML de diagramas en docs/');
 const outputRoot = path.join(root, 'output');
@@ -269,7 +270,7 @@ for (const prefix of ['RN', 'RF', 'RNF', 'CU', 'ACT', 'ENT', 'EST', 'D', 'F', 'D
   assert(indexText.includes(`\`${prefix}\``), `Falta el prefijo ${prefix} en el glosario de docs/README.md`);
 }
 checks.push(`Índice raíz: ${indexedFiles.size} documentos enlazados y glosario de prefijos verificado`);
-checks.push('Enlaces relativos y anclas D-001–D-007 verificados');
+checks.push('Enlaces relativos y anclas D-001–D-008 verificados');
 
 const specRoot = path.join(docsRoot, '04-spec');
 const specEntries = fs.readdirSync(specRoot, { withFileTypes: true });

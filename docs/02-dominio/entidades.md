@@ -1,6 +1,6 @@
 # ENT — Modelo conceptual de dominio
 
-Estado: `aprobado (Kevin · 2026-12-20)`. Este es un modelo conceptual, no un esquema físico de base de datos. Los campos derivados de `F-001` y `DEC-P01`–`DEC-P07` representan el modelo lógico aprobado para el MVP.
+Estado: `aprobado (Kevin · 2026-12-20)`; actualizaciones aprobadas (Kevin · 2026-12-24). Este es un modelo conceptual, no un esquema físico de base de datos. Los campos derivados de `F-001` y `DEC-P01`–`DEC-P08` representan el modelo lógico aprobado para el MVP.
 
 Los nombres de campos y relaciones forman parte del **modelo lógico aprobado para el MVP**; no constituyen contratos físicos de persistencia.
 
@@ -22,21 +22,21 @@ Los nombres de campos y relaciones forman parte del **modelo lógico aprobado pa
 
 ## ENT-003 · Verificacion
 
-- **Propósito:** representar una verificación aceptada y su resultado.
+- **Propósito:** representar una verificación aceptada para respuesta y su resultado.
 - **Rol en la vista:** entidad central de `D-004`; no define un agregado físico.
-- **Campos:** `ruc`; `consultadoPor`; `consultadoEn`; `estadoOperacion` (`OK`, `NOT_FOUND`, `ERROR_PROVEEDOR`, `TIMEOUT` según `DEC-P06`); `origen` en respuestas exitosas.
-- **Campo de desempeño:** `latenciaMs`, usada para calcular `latenciaPromedioMs` (`DEC-P04`).
-- **Origen:** `F-001 p.1 §1` (quién, cuándo y resultado); `F-001 p.2 §3`.
+- **Campos:** `ruc`; `consultadoPor`; `consultadoEn` (inicio de medición posterior a autenticación/autorización y validación del RUC); `estadoOperacion` (`OK`, `NOT_FOUND`, `ERROR_PROVEEDOR`, `TIMEOUT` según `DEC-P06`); `origen` en respuestas exitosas.
+- **Campo de desempeño:** `latenciaMs` termina cuando el resultado y el evento están listos; incluye caché o padrón y normalización, y excluye publicación, persistencia asíncrona y envío HTTP. Se registra para todos los estados de una verificación aceptada y alimenta `latenciaPromedioMs` (`DEC-P04`).
+- **Origen:** `F-001 p.1 §1` (quién, cuándo y resultado); `F-001 p.2 §3`; `DEC-P04`; `DEC-P08`.
 - **Usado por:** `RF-02`, `RF-06`, `CU-01`, `CU-03`, `CU-04`.
-- **Límite:** el RUC inválido rechazado por `RN-02` no crea una verificación aceptada ni un evento.
+- **Límite:** los rechazos por RUC inválido (`RN-02`), autenticación/autorización (`RNF-03`) o fallo confirmado de publicación (`DEC-P08`) no crean verificación aceptada, evento ni registro para métricas. Un timeout con resultado incierto queda como riesgo para ADR/plan.
 
 ## ENT-004 · EventoVerificacion
 
-- **Propósito:** representar el mensaje de negocio publicado por una verificación aceptada.
-- **Campos:** `eventId` único (`RN-07`); `verificacion` (`ENT-003`).
+- **Propósito:** representar el mensaje de negocio publicado antes de responder por una verificación aceptada para respuesta.
+- **Campos:** `eventId` único (`RN-07`); `verificacion` (`ENT-003`), incluida `latenciaMs` según `DEC-P04`.
 - **Campos:** `contenido`; `emitidoEn`.
 - **Estados:** `EST-02` y `D-007` en `estados.md`.
-- **Origen:** `F-001 p.2 §3.5`; `F-001 p.3 §4`.
+- **Origen:** `F-001 p.2 §3.5`; `F-001 p.3 §4`; `DEC-P04`; `DEC-P08`.
 - **Usado por:** `RF-06`–`RF-08`, `CU-01`, `CU-05`.
 
 ## ENT-005 · RegistroAuditoria
@@ -59,11 +59,11 @@ Los nombres de campos y relaciones forman parte del **modelo lógico aprobado pa
 
 ## ENT-007 · MensajeDLT
 
-- **Propósito:** representar el aislamiento de un mensaje corrupto o ilegible.
+- **Propósito:** representar el aislamiento de un mensaje corrupto o ilegible, o de un evento que no pudo persistirse tras agotar los reintentos aprobados.
 - **Campos:** `mensajeOriginal`; `motivoError`; `recibidoEn`.
-- **Origen funcional:** `F-001 p.2 §3.5`; `F-001 p.3 §5`. Los nombres de campos pertenecen al modelo lógico aprobado; no son texto literal del PDF.
+- **Origen funcional:** `F-001 p.2 §3.5`; `F-001 p.3 §5`; `DEC-P07`. Los nombres de campos pertenecen al modelo lógico aprobado; no son texto literal del PDF.
 - **Estados:** `EN_DLT` dentro de `EST-02`.
-- **Usado por:** `RF-08`, `CU-05`.
+- **Usado por:** `RF-07`, `RF-08`, `CU-05`.
 
 ## Relaciones conceptuales
 
@@ -71,9 +71,9 @@ Los nombres de campos y relaciones forman parte del **modelo lógico aprobado pa
 | :--- | :--- | :--- |
 | `ENT-001` tiene `ENT-002` | `1` → `0..1` entrada vigente | Una entrada actual por RUC forma parte del modelo lógico aprobado; `F-001 p.2 §3.2–3.4` |
 | `ENT-001` es verificado mediante `ENT-003` | `1` → `0..*` | `F-001 p.1 §1` |
-| `ENT-003` publica `ENT-004` | `1` → `1` | Toda verificación aceptada publica evento; `RN-07` |
+| `ENT-003` publica `ENT-004` | `1` → `1` | Toda verificación aceptada para respuesta publica evento antes de responder; `RN-07`, `DEC-P08` |
 | `ENT-004` produce como máximo `ENT-005` | `1` → `0..1` | `0..1` permite el procesamiento asíncrono; como máximo uno por idempotencia |
-| `ENT-004` puede desviarse a `ENT-007` | `1` → `0..1` | Solo mensajes defectuosos; `RN-09` |
+| `ENT-004` puede desviarse a `ENT-007` | `1` → `0..1` | Mensaje corrupto o ilegible (`RN-09`) o persistencia fallida tras los reintentos (`DEC-P07`) |
 | `ENT-005` alimenta `ENT-006` | `0..*` → `1` vista agregada | `RN-14`; fórmulas aprobadas en `DEC-P04` |
 
 ### D-004

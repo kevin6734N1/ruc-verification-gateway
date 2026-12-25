@@ -35,15 +35,15 @@ stateDiagram-v2
 ## EST-02 · Procesamiento de EventoVerificacion
 
 - **Entidades:** `ENT-004`, `ENT-005` y `ENT-007`.
-- **Reglas:** `RN-07`–`RN-09`, `RN-12`.
-- **Origen:** `F-001 p.2 §3.5`; `F-001 p.3 §4–5`.
+- **Reglas:** `RN-07`–`RN-09`, `RN-12`; `DEC-P07`.
+- **Origen:** `F-001 p.2 §3.5`; `F-001 p.3 §4–5`; `DEC-P07`.
 
 | Estado | Significado lógico | Origen / límite |
 | :--- | :--- | :--- |
 | `RECIBIDO` | Una entrega del evento llega al proceso de auditoría. | `F-001 p.2 §3.5` |
 | `PENDIENTE` | Evento legible y nuevo que espera persistencia asíncrona. | modelo lógico aprobado derivado de `RN-12` y `DEC-P07` |
 | `DUPLICADO` | El `eventId` ya fue procesado; esa entrega no crea otro registro. | `RN-08` |
-| `EN_DLT` | Mensaje corrupto o ilegible aislado sin bloquear los demás. | `RN-09` |
+| `EN_DLT` | Mensaje corrupto o ilegible, o evento no persistido tras agotar los reintentos, aislado sin bloquear los demás. | `RN-09`, `DEC-P07` |
 | `PERSISTIDO` | Registro histórico creado una vez; es inmutable. | `RN-08`, `RN-12` |
 
 ### D-007
