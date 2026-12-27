@@ -17,9 +17,17 @@ Estado: `aprobado (Kevin · 2026-12-20)` para constitución, documentos base y S
 | [02-dominio/README.md](02-dominio/README.md) | Orientación de la carpeta de dominio | `aprobado` |
 | [Entidades](02-dominio/entidades.md) | Modelo conceptual `ENT-001`–`ENT-007` | `aprobado` |
 | [Estados](02-dominio/estados.md) | Estados lógicos `EST-01`–`EST-02` | `aprobado` |
-| [03-arquitectura/README.md](03-arquitectura/README.md) | Arquitectura y ADR; sin ADR aprobados | `borrador` |
+| [03-arquitectura/README.md](03-arquitectura/README.md) | Arquitectura y borradores ADR (`ADR-001`–`ADR-007`); sin ADR aprobados | `borrador` |
+| [ADR-001 · Stack y estructura](03-arquitectura/adr/ADR-001-stack-y-estructura-modular.md) | Stack base, Clean Architecture y carpetas `backend/`, `frontend/`, `docs/` | `borrador · en revisión` |
+| [ADR-002 · Adaptación SOAP](03-arquitectura/adr/ADR-002-adaptacion-soap.md) | Apache Camel seleccionado (`getDatosPrincipales`) | `borrador · en revisión` |
+| [ADR-003 · Caché Redis](03-arquitectura/adr/ADR-003-cache-redis.md) | Cache-Aside (`CachePort` en `domain/port/`), TTL e invalidación | `borrador · en revisión` |
+| [ADR-004 · Mensajería Kafka](03-arquitectura/adr/ADR-004-mensajeria-kafka-y-dlt.md) | Publicación previa, reintentos y DLT | `borrador` |
+| [ADR-005 · Persistencia PostgreSQL](03-arquitectura/adr/ADR-005-persistencia-postgresql-inmutable.md) | Esquema `registro_auditoria`, idempotencia e inmutabilidad | `borrador` |
+| [ADR-006 · Seguridad JWT](03-arquitectura/adr/ADR-006-seguridad-jwt-oauth2.md) | OAuth2 Resource Server y pruebas sin Keycloak | `borrador` |
+| [ADR-007 · Topología Docker](03-arquitectura/adr/ADR-007-topologia-homelab-docker.md) | Gateway en Windows + servicios Docker en Linux Mint | `borrador` |
 | [04-spec/README.md](04-spec/README.md) | Orientación y estado de las specs | `SPEC 001 aprobada` |
 | [SPEC 001 · Verificación de terceros](04-spec/001-verificacion-terceros/spec.md) | QUÉ y PORQUÉ del MVP del gateway RUC | `v1.1 · aprobación base 2026-12-20; actualización 2026-12-24` |
+| [PLAN 001 · Verificación de terceros](04-spec/001-verificacion-terceros/plan.md) | CÓMO técnico del MVP (pendiente de ADR) | `borrador` |
 | [D-001](01-requerimientos/casos-uso.md#d-001) | Flujo de verificación | `aprobado` |
 | [D-002](01-requerimientos/casos-uso.md#d-002) | Flujo de invalidación | `aprobado` |
 | [D-003](01-requerimientos/casos-uso.md#d-003) | Procesamiento de auditoría | `aprobado` |
