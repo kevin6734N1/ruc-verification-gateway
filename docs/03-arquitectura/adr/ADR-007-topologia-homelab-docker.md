@@ -38,17 +38,17 @@ Todos los valores secretos van en `.env` (ignorado por Git); solo `infra/.env.ex
 
 | Servicio | Ubicación (Opción A) | Puerto host (Mint) | Variable(s) de entorno en gateway | Notas |
 | :--- | :--- | :--- | :--- | :--- |
-| Gateway (`ruc-verification-gateway` con Apache Camel) | Windows (JVM) | `8080` (local) | `SERVER_PORT=8080` | Proceso principal (`backend/`) |
+| Gateway (`ruc-verification-gateway` con Camel SOAP + Spring Kafka según ADR-004) | Windows (JVM) | `8080` (local) | `SERVER_PORT=8080` | Proceso principal (`backend/`) |
 | Redis | Mint (Docker) | `6379` | `REDIS_HOST=<ip-mint>`, `REDIS_PORT=6379`, `REDIS_PASSWORD=<en-env>`, `CACHE_TTL_SECONDS=60` | Solo accesible desde LAN |
 | PostgreSQL | Mint (Docker) | `5432` | `DB_URL=jdbc:postgresql://<ip-mint>:5432/ruc_gateway`, `DB_USER=<en-env>`, `DB_PASSWORD=<en-env>` | Volumen persistente en Mint |
-| Kafka (KRaft) | Mint (Docker) | `9092` (externo LAN) / `29092` (interno Docker) | `KAFKA_BOOTSTRAP_SERVERS=<ip-mint>:9092`, `KAFKA_TOPIC_EVENTS=ruc.verification.events`, `KAFKA_TOPIC_DLT=ruc.verification.events.dlt` | **Obligatorio** `KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://<ip-mint>:9092` |
+| Kafka (KRaft) | Mint (Docker) | `9092` (externo LAN) / `29092` (interno Docker) | `KAFKA_BOOTSTRAP_SERVERS=<ip-mint>:9092`, `KAFKA_TOPIC_EVENTS`, `KAFKA_TOPIC_DLT`, `KAFKA_SEND_TIMEOUT_MS` | **Obligatorio** `KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://<ip-mint>:9092`; nombres y valores de topics, número de particiones y valores de `max.block.ms`, `request.timeout.ms`, `delivery.timeout.ms` y `KAFKA_SEND_TIMEOUT_MS` según `ADR-004` |
 | Mock SOAP (WireMock) | Mint (Docker) | `8081` | `SOAP_BASE_URL=http://<ip-mint>:8081`, `SOAP_TIMEOUT_MS=3000` | Stubs de `getDatosPrincipales` |
 | Keycloak *(diferido, `DEC-001`)* | Mint (Docker, `profile: auth`) | `8180` | `ISSUER_URI=http://<ip-mint>:8180/realms/<realm>` | No arranca en fase inicial MVP |
 
 ```mermaid
 flowchart LR
     subgraph WIN["Laptop principal (Windows)"]
-        GW["Gateway Spring Boot :8080<br/>(Apache Camel)"]
+        GW["Gateway Spring Boot :8080<br/>Camel SOAP + Spring Kafka (ADR-004)"]
     end
     subgraph MINT["Laptop secundaria (Linux Mint · Docker Compose)"]
         R[("Redis :6379")]

@@ -79,7 +79,7 @@ El contrato de respuesta, estados y códigos HTTP siguen `DEC-P01`, `DEC-P03`, `
 4. Elimina solamente la entrada temporal de ese RUC (`RN-10`).
 5. Responde `204 No Content` tanto si existía como si ya estaba ausente (`DEC-P03`); la siguiente `CU-01` consulta al padrón.
 
-**Flujos alternos:** operador no autorizado (`401`/`403`) o RUC inválido (`400`) → rechazo sin eliminar entradas. Entrada inexistente → `204 No Content` idempotente (`DEC-P03`).
+**Flujos alternos:** operador no autorizado (`401`/`403`) o RUC inválido (`400`) → rechazo sin eliminar entradas. Entrada inexistente → `204 No Content` idempotente (`DEC-P03`). Redis no disponible → `503 ProblemDetail` (`ADR-003`); no responde `204`.
 
 ### D-002
 
@@ -95,7 +95,7 @@ flowchart TD
     F --> G([Responder 204 No Content<br/>siguiente lectura fresca · DEC-P03])
 ```
 
-La respuesta idempotente (`204 No Content`) cuando la entrada no existe sigue `DEC-P03`; la matriz de roles, `DEC-P02`.
+La respuesta idempotente (`204 No Content`) cuando la entrada no existe sigue `DEC-P03`; la matriz de roles, `DEC-P02`. La caída de Redis responde `503` (`ADR-003`) y no se modela en el diagrama.
 
 ## CU-03 · Consultar historial de auditorías
 

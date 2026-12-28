@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Estado | `borrador · en revisión (Opción A seleccionada por Kevin · 2026-12-26)` |
-| Fecha | `2026-12-26` |
+| Estado | `aprobado · 2026-12-27` |
+| Fecha | `2026-12-27` |
 | Dueño | Kevin |
-| Requisitos | `RF-04`, `RF-12`, `RN-04`, `RN-06`, `RN-16`, `RNF-02`, `RNF-05`, `DEC-P01`, `DEC-P05`, `DEC-P06`, `P-01` |
+| Requisitos | `RF-04`, `RF-12`, `RN-04`, `RN-05`, `RN-06`, `RN-16`, `RNF-02`, `RNF-05`, `DEC-P01`, `DEC-P03`, `DEC-P05`, `DEC-P06`, `P-01` |
 
 ## Contexto
 
@@ -15,24 +15,22 @@
 
 | Opción | Ventajas | Desventajas |
 | :--- | :--- | :--- |
-| **A · Apache Camel (`camel-spring-boot-starter`) — seleccionada** | Alineado con el objetivo principal de aprendizaje del laboratorio (patrones EIP y rutas `direct:consultarPadron`) y con `F-001 p.3 §6` | Mayor peso de dependencias; exige confirmar versión compatible con Spring Boot `4.1.2` / `4.2` y Java 25 |
+| **A · Apache Camel (`camel-spring-boot-starter`) — seleccionada** | Alineado con el objetivo principal de aprendizaje del laboratorio (patrones EIP y rutas `direct:consultarPadron`) y con `F-001 p.3 §6` | Mayor peso de dependencias; las versiones se fijan en `ADR-001` |
 | **B · `RestClient` (Spring) + parser XML seguro (DOM/StAX/JAXB)** | Menor superficie de dependencias y más simple si solo se busca un cliente SOAP básico | No cumple el objetivo de integrar y practicar Apache Camel (queda solo como respaldo) |
 
-## Decisión propuesta
+## Decisión
 
 **Opción A seleccionada por Kevin:** integrar **Apache Camel** para encapsular el protocolo SOAP/XML, la ruta de transformación (`direct:consultarPadron`), el envelope SOAP, el mapeo de `DEC-P01` y la clasificación `OK` / `NOT_FOUND` / `ERROR_PROVEEDOR` / `TIMEOUT` (`DEC-P06`).
 
-- **Ubicación según Clean Architecture (`ADR-001`):** la interfaz `PadronPort` vive en **`domain/port/`**; el adaptador y las rutas Camel viven en **`infrastructure/soap/`**.
-- Timeout de conexión y lectura acotado (`<= 3s`, configurable vía `SOAP_TIMEOUT_MS=3000`).
+- **Stack y ubicación según `ADR-001`:** las versiones de Java, Spring Boot y Camel, y la ubicación de `PadronPort` y demás puertos, se rigen por `ADR-001`; el adaptador y las rutas Camel viven en `infrastructure/soap/`.
+- **Timeout total:** la invocación completa, incluida conexión y lectura, tiene un presupuesto máximo de `<= 3s`, configurable vía `SOAP_TIMEOUT_MS=3000`; ninguna invocación puede quedar pendiente más allá de ese límite (`RNF-02`, `DEC-P05`).
+- **Reintentos SOAP/Camel:** ninguno en el MVP; una sola tentativa, sin `redelivery` ni reintentos automáticos. Los reintentos de persistencia de `DEC-P07` son independientes. Cualquier cambio futuro exige revisar este ADR y el presupuesto total de `3s` (`RNF-02`, `DEC-P05`).
 - Deshabilitar DTDs y entidades externas en el parser XML (`disallow-doctype-decl`) para prevenir XXE.
-- Ignorar campos `ddp_*` no listados en `DEC-P01` y validar campos obligatorios antes de marcar `OK`.
+- Ignorar campos `ddp_*` no listados en `DEC-P01`.
+- **Campos obligatorios para `OK`:** los siete campos normalizados de `DEC-P01`: `ruc`, `razonSocial`, `estadoContribuyente`, `condicionDomicilio`, `tipoContribuyente`, `ubigeo` y `direccionFiscal`. Cualquier ausencia se clasifica como `ERROR_PROVEEDOR` (`502`, `DEC-P06`) y **no se almacena en caché** (`RN-05`, `RN-06`).
 
 ## Consecuencias y riesgos
 
 - El dominio y los casos de uso no conocen Camel, SOAP, HTTP ni XML (`P-01`).
-- En pruebas de laboratorio, el padrón real se reemplaza por un mock WireMock (ver `ADR-007`) con escenarios normal (`~1.2s`), inexistente (`NOT_FOUND`), lento (`> 3s`), error HTTP 5xx/SOAP Fault y XML inválido.
-- **Riesgo de compatibilidad:** si la versión elegida de Spring Boot (`4.1.2` vs `4.2`) aún no tiene `camel-spring-boot-starter` estable compatible, evaluar bajar a Java 21 LTS o ajustar la versión de Spring Boot antes de pasar a Opción B.
-
-## Para aprobar
-
-Confirmar la versión exacta de `camel-spring-boot-starter` compatible con la combinación Java / Spring Boot elegida en `ADR-001`.
+- En pruebas de laboratorio, el padrón real se reemplaza por un mock WireMock (ver `ADR-007`) con escenarios normal (`~1.2s`), inexistente (`NOT_FOUND`), lento (`> 3s`), error HTTP 5xx/SOAP Fault, XML inválido y campo obligatorio ausente (que debe producir `ERROR_PROVEEDOR` sin caché).
+- **Riesgo de compatibilidad:** las versiones se rigen por `ADR-001`; cualquier cambio debe revalidar la compatibilidad allí antes de pasar a Opción B.
