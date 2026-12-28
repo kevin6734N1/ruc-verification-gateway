@@ -26,7 +26,7 @@ La fuente de contexto es `F-001`, compuesta por el PDF de la raíz y su transcri
 
 Empieza por el [índice de documentación](docs/README.md) y por la [constitución](docs/00-constitucion.md), especialmente su sección 4. Después revisa los requisitos, el dominio y las [decisiones](docs/01-requerimientos/decisiones.md).
 
-El orden restante es: completar los ADR aplicables y aprobar el plan → descomponer tareas → implementar. La numeración de carpetas no permite saltarse esas aprobaciones.
+El orden restante es: aprobar el plan → descomponer tareas → implementar. La numeración de carpetas no permite saltarse esas aprobaciones.
 
 ### 2. Ejecutar la validación documental
 
@@ -54,4 +54,4 @@ Para ver los diagramas, abre los Markdown con un visor compatible con Mermaid. H
 
 ## Siguiente paso
 
-`DEC-P01`–`DEC-P08`, la constitución, los documentos base y **ADR-001–ADR-007** quedaron aprobados; la [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) está en `v1.1` (`2026-12-24`). El siguiente paso es resolver las preguntas de `plan.md` §8, aprobar el plan y después descomponer las tareas (Keycloak queda diferido a una fase posterior sobre Linux Mint con Docker Engine).
+`DEC-P01`–`DEC-P08`, la constitución, los documentos base y **ADR-001–ADR-007** quedaron aprobados; la [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) está en `v1.1` (`2026-12-24`). El siguiente paso es resolver las preguntas de [`plan.md`](docs/04-spec/001-verificacion-terceros/plan.md) §8, aprobar el plan y después descomponer las tareas (Keycloak queda diferido a una fase posterior sobre Linux Mint con Docker Engine).

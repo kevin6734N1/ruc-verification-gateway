@@ -1,6 +1,6 @@
 # PLAN — `001` · Verificación de terceros · cómo se construye
 
-> **Qué es:** el CÓMO técnico de [SPEC 001](spec.md) (`v1.1`). Se redacta contra el estado real del repositorio (`11b552d`), donde aún no existe código fuente de aplicación.
+> **Qué es:** el CÓMO técnico de [SPEC 001](spec.md) (`v1.1`). Se redacta contra el estado real del repositorio (`737bf53`), donde aún no existe código fuente de aplicación.
 > **Gobernanza y actualización:** este plan es un **borrador** alineado con la constitución, las fuentes aprobadas y los **ADR-001–ADR-007 aprobados**. Si este plan difiere de esas fuentes o de los ADR aplicables, manda la fuente correspondiente. No se descompondrá `tasks.md` ni se implementará hasta aprobar este plan.
 
 ## 1. Resumen
@@ -11,13 +11,13 @@
 | Spec de referencia | [`docs/04-spec/001-verificacion-terceros/spec.md`](spec.md) · `v1.1` · `b4604e5` |
 | Estado | `borrador · ADR-001–ADR-007 aprobados; aprobación del plan pendiente` |
 | Dueño técnico | Kevin |
-| Rama / HEAD de partida | `main · 11b552d` — si no coincide al arrancar implementación, se detiene |
+| Rama / HEAD de partida | `main · 737bf53` — si no coincide al arrancar implementación, se detiene |
 
 Se construirá un servicio backend único (`backend/`) con **Arquitectura Limpia (Clean Architecture)**, caché Cache-Aside, adaptación SOAP/XML → JSON con **Apache Camel**, publicación síncrona previa al retorno HTTP de eventos de verificación y consumo asíncrono idempotente con reintentos de persistencia y DLT (`DEC-P07`) hacia un historial inmutable (`R-01`–`R-19`). Se descartan explícitamente del MVP: **`frontend/`** (y pruebas E2E con Playwright), Keycloak (`DEC-001`), Outbox transaccional (`DEC-P08`), filtros u ordenaciones dinámicas en auditorías (`DEC-P05`), borrado automático del historial (`RN-12`) y métricas/SLOs de producción. `RNF-01` sí es un criterio local del MVP y queda pendiente de medición con JMeter (§7).
 
 ## 2. Contraste con el código actual
 
-Estado verificado en `main · 11b552d`: el repositorio solo contiene documentación (`docs/`), el PDF fuente `F-001` y el validador documental (`scripts/validate-docs.cjs`). No existen `pom.xml`, `build.gradle`, `src/`, migraciones, `Dockerfile` ni `compose.yaml`. Entorno local verificado: OpenJDK `25.0.5.1 LTS` (Temurin) y Node `v26.12.1`.
+Estado verificado en `main · 737bf53`: el repositorio solo contiene documentación (`docs/`), el PDF fuente `F-001` y el validador documental (`scripts/validate-docs.cjs`). No existen `pom.xml`, `build.gradle`, `src/`, migraciones, `Dockerfile` ni `compose.yaml`. Entorno local verificado: OpenJDK `25.0.5.1 LTS` (Temurin) y Node `v26.12.1`.
 
 | Requisito | Qué exige la spec (cita) | Qué hace hoy el código | Veredicto |
 | :--- | :--- | :--- | :--- |

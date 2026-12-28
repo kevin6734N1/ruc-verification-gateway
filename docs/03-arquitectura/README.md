@@ -12,8 +12,8 @@ Todos los ADR de arquitectura (`ADR-001`–`ADR-007`) están **aprobados**; el s
 - [ADR-006 · Seguridad JWT / OAuth2 y estrategia sin Keycloak](adr/ADR-006-seguridad-jwt-oauth2.md) — `aprobado · 2026-12-27 · enmendado 2026-12-28`
 - [ADR-007 · Topología híbrida Windows + laptop secundaria Linux Mint (Docker)](adr/ADR-007-topologia-homelab-docker.md) — `aprobado · 2026-12-28`
 
-`F-001 p.3 §6` menciona Java 25 LTS, Spring Boot 4.x, Camel, Redis, Kafka, PostgreSQL y OpenAPI como escenario técnico de soporte. Esa mención es una entrada para evaluar, no una decisión aprobada hasta que se aprueben los ADR correspondientes.
+`F-001 p.3 §6` menciona Java 25 LTS, Spring Boot 4.x, Camel, Redis, Kafka, PostgreSQL y OpenAPI como escenario técnico de soporte. Su adopción quedó formalizada en los ADR aprobados arriba.
 
 ## Formato de diagramas
 
-Según `DEC-007`, esta carpeta reservará **HTML autocontenido para diagramas de carriles (swimlanes) que representen la implementación** cuando exista arquitectura aprobada. Los flujos de negocio, actores, entidades y estados permanecen en bloques Mermaid dentro de sus Markdown dueños. No se creará un diagrama de carriles antes de aprobar los ADR correspondientes.
+Según `DEC-007`, esta carpeta reservará **HTML autocontenido para diagramas de carriles (swimlanes) que representen la implementación**. Los flujos de negocio, actores, entidades y estados permanecen en bloques Mermaid dentro de sus Markdown dueños.
