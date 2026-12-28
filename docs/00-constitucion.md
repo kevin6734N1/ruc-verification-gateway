@@ -66,7 +66,7 @@ La numeración de carpetas ordena la lectura; no permite saltarse las aprobacion
 - Los borradores previos no aprobados (una constitución anterior y una spec anterior) se preservan solo en local, en `output/`; no se versionan ni son fuentes aprobadas.
 - Los HTML anteriores de `D-001`–`D-004` se preservan solo en local, en `output/`; no se versionan. La versión Mermaid con actores y estados quedó `aprobada` (`Kevin · 2026-12-20`), con validación reproducible mediante `scripts/validate-docs.cjs` y resultados locales en `output/`.
 - La spec 001 quedó aprobada por Kevin el `2026-12-20` y actualizada a `v1.1` con las decisiones de laboratorio aprobadas el `2026-12-24`; no existe un plan aprobado.
-- La constitución, `F-001`, `DEC-P01`–`DEC-P07` y las fuentes de requisitos y dominio quedaron aprobadas el `2026-12-20`; `DEC-P08` y las precisiones de `DEC-P04`/`DEC-P06` quedaron aprobadas el `2026-12-24`. Los ADR-001, ADR-002, ADR-003 y ADR-005 (`docs/03-arquitectura/`) quedaron aprobados el `2026-12-27`, y ADR-004 quedó aprobado el `2026-12-28`; los ADR-006–ADR-007 y el plan quedan pendientes.
+- La constitución, `F-001`, `DEC-P01`–`DEC-P07` y las fuentes de requisitos y dominio quedaron aprobadas el `2026-12-20`; `DEC-P08` y las precisiones de `DEC-P04`/`DEC-P06` quedaron aprobadas el `2026-12-24`. Los ADR-001, ADR-002, ADR-003, ADR-005 y ADR-006 (`docs/03-arquitectura/`) quedaron aprobados el `2026-12-27`, y ADR-004 quedó aprobado el `2026-12-28`; ADR-007 y el plan quedan pendientes.
 
 ## 6. Enmiendas
 

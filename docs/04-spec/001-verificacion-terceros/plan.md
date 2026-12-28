@@ -1,7 +1,7 @@
 # PLAN — `001` · Verificación de terceros · cómo se construye
 
 > **Qué es:** el CÓMO técnico de [SPEC 001](spec.md) (`v1.1`). Se redacta contra el estado real del repositorio (`b4604e5`), donde aún no existe código fuente de aplicación.
-> **Gobernanza y actualización:** este plan es un **borrador redactado antes de la aprobación de los ADR**. Se actualiza ahora contra la constitución, las fuentes aprobadas y los **ADR-001–ADR-005 aprobados**. Si este plan difiere de esas fuentes o de los ADR aplicables, manda la fuente correspondiente. No se descompondrá `tasks.md` ni se implementará hasta aprobar los ADR aplicables y este plan.
+> **Gobernanza y actualización:** este plan es un **borrador redactado antes de la aprobación de los ADR**. Se actualiza ahora contra la constitución, las fuentes aprobadas y los **ADR-001–ADR-006 aprobados**. Si este plan difiere de esas fuentes o de los ADR aplicables, manda la fuente correspondiente. No se descompondrá `tasks.md` ni se implementará hasta aprobar los ADR aplicables y este plan.
 
 ## 1. Resumen
 
@@ -9,7 +9,7 @@
 | :--- | :--- |
 | Feature | `001 · Verificación de terceros` |
 | Spec de referencia | [`docs/04-spec/001-verificacion-terceros/spec.md`](spec.md) · `v1.1` · `b4604e5` |
-| Estado | `borrador · ADR-001–ADR-005 aprobados; ADR-006–ADR-007 y aprobación del plan pendientes` |
+| Estado | `borrador · ADR-001–ADR-006 aprobados; ADR-007 y aprobación del plan pendientes` |
 | Dueño técnico | Kevin |
 | Rama / HEAD de partida | `main · b4604e5` — si no coincide al arrancar implementación, se detiene |
 
@@ -45,7 +45,7 @@ No hay contradicciones entre `spec.md` y código existente porque aún no existe
 
 ## 3. Decisión técnica (referenciada a los ADR)
 
-* **Stack y versiones (ADR-001–ADR-005 aprobados; ADR-006–ADR-007 pendientes):**
+* **Stack y versiones (ADR-001–ADR-006 aprobados; ADR-007 pendiente):**
   * Lenguaje y runtime: **Java 25 LTS** (verificado en entorno: Temurin `25.0.5.1 LTS`); **Java 21 LTS** solo como respaldo si una dependencia específica lo exigiera (`ADR-001`).
   * Framework y web: **Spring Boot 4.1.3**, REST, `ProblemDetail` RFC 9457, Spring Security OAuth2 Resource Server, Spring Validation (`ADR-001`).
   * Adaptación SOAP: **Apache Camel 4.22.3 LTS** (`camel-spring-boot-starter`, **Opción A seleccionada** en [`ADR-002`](../../03-arquitectura/adr/ADR-002-adaptacion-soap.md)).
@@ -59,17 +59,17 @@ No hay contradicciones entre `spec.md` y código existente porque aún no existe
 * **Alternativas descartadas:**
   * *Multi-módulo Maven para MVP:* agrega POMs y fricción de build sin beneficio real mientras exista un solo desplegable (ArchUnit protege los límites en test).
   * *Outbox transaccional en MVP:* descartado explícitamente en `DEC-P08`; queda como evolución de producción.
-  * *Keycloak y `frontend/` en el MVP:* diferidos (`DEC-001` y alcance actual); la integración JWT se valida con `ISSUER_URI` y `mockJwt()`/emisor local.
+  * *Keycloak y `frontend/` en el MVP:* diferidos (`DEC-001` y alcance actual); la integración JWT se valida con `ISSUER_URI` en fase Keycloak, `mockJwt()` en tests y perfil `local` `HS256` vía `JWT_LOCAL_SECRET` (`ADR-006`).
   * *Caché en memoria local (Caffeine/`ConcurrentHashMap`):* en un solo nodo MVP sería **más simple y más rápida** para `RNF-01`; se propone Redis por objetivos reales de laboratorio (practicar Redis con TTL/invalidación real, observar concurrencia en JMeter y preparar el diseño para futuras réplicas, además de alinearse con la sugerencia de `F-001 p.3 §6`).
   * *`@Cacheable` sobre el caso de uso:* filtra Spring al núcleo (`P-01`), introduce riesgo de autoinvocación por proxy y oculta el orden explícito `put` → `publish` → conservar caché ante `503` (`DEC-P08`).
   * *Cachear errores o `NOT_FOUND`:* prohibido por `RN-06` y `DEC-P03`.
-* **ADR en `docs/03-arquitectura/adr/` (ADR-001–ADR-005 aprobados; el resto pendiente según corresponda):**
+* **ADR en `docs/03-arquitectura/adr/` (ADR-001–ADR-006 aprobados; ADR-007 pendiente):**
   1. [`ADR-001`](../../03-arquitectura/adr/ADR-001-stack-y-estructura-modular.md) — Stack base, coordenadas Maven, Clean Architecture y estructura `backend/` · `frontend/` (fuera MVP) · `docs/` · **aprobado 2026-12-27**.
   2. [`ADR-002`](../../03-arquitectura/adr/ADR-002-adaptacion-soap.md) — Adaptación SOAP/XML (`getDatosPrincipales`): **Opción A (Apache Camel) seleccionada**, siete campos obligatorios, timeout total de `3s` y sin reintentos SOAP · **aprobado 2026-12-27**.
   3. [`ADR-003`](../../03-arquitectura/adr/ADR-003-cache-redis.md) — Caché temporal con Redis (puertos según `ADR-001`, `RedisCacheAdapter` en `infrastructure/cache/`) · **aprobado 2026-12-27**.
   4. [`ADR-004`](../../03-arquitectura/adr/ADR-004-mensajeria-kafka-y-dlt.md) — Mensajería Spring Kafka, acks/timeouts, DLT (`DEC-P07`) y timeout incierto (`DEC-P08`) · **aprobado 2026-12-28**.
   5. [`ADR-005`](../../03-arquitectura/adr/ADR-005-persistencia-postgresql-inmutable.md) — Persistencia PostgreSQL (`JdbcClient`, Flyway `12.4.0`, esquema `V1` sin `contenido`/`emitido_en`, inmutabilidad operativa y métricas) · **aprobado 2026-12-27**.
-  6. [`ADR-006`](../../03-arquitectura/adr/ADR-006-seguridad-jwt-oauth2.md) — Seguridad JWT / OAuth2 y pruebas sin Keycloak (`DEC-001`, `DEC-P02`).
+  6. [`ADR-006`](../../03-arquitectura/adr/ADR-006-seguridad-jwt-oauth2.md) — Seguridad JWT / OAuth2 (matchers exactos, `anyRequest().denyAll()`, `roles` plano, `OAuth2TokenValidator` para `sub`, Swagger solo en `local` sin Actuator, `mockJwt()` + perfil `local` `HS256`) · **aprobado 2026-12-27**.
   7. [`ADR-007`](../../03-arquitectura/adr/ADR-007-topologia-homelab-docker.md) — Topología híbrida Windows + laptop secundaria Linux Mint (Docker, **prueba con cable Ethernet**).
 * **Restricciones heredadas:** `P-01`–`P-06`, `DEC-001`–`DEC-004`, `DEC-007`, `DEC-P01`–`DEC-P08`. Los valores numéricos (`60s`, `3s`, `?page=0&size=20` máx. `100`, `< 50 ms`) son parámetros de laboratorio (`DEC-P05`).
 
@@ -91,7 +91,7 @@ El paquete raíz es **`dev.kevin.ruc`** (ruta `dev/kevin/ruc`; en las tablas se 
   * `INV-04` → `VerificarContribuyenteService` genera `eventId` (UUID) al preparar el evento, mide `latenciaMs` con reloj monotónico (`System.nanoTime()` convertido a ms), invoca `eventPublisherPort.publish(evento)` y solo retorna resultado si la publicación confirma; si falla de forma confirmada, lanza excepción traducida a `503 ProblemDetail` sin crear `estadoOperacion`. `ClockPort`, si se usa para hora/TTL, no sustituye ese reloj monotónico.
   * `INV-05` → consumidor `CU-05` desacoplado de `CU-01` + `INSERT ... ON CONFLICT (event_id) DO NOTHING` en repositorio PostgreSQL + ausencia de métodos/endpoints `UPDATE`/`DELETE` sobre auditoría.
   * `INV-06` → listener Spring Kafka con `ErrorHandlingDeserializer` y validación explícita: mensajes corruptos o esquema inválido van directo a DLT sin reintentos (`RN-09`); los fallos de persistencia tienen 1 intento inicial + 3 reintentos (`1s`, `2s`, `4s`; 4 intentos totales) antes de DLT con `motivoError` (`DEC-P07`).
-  * `INV-07` → `SecurityFilterChain` con `hasRole("CONSUMER")` en `GET /api/v1/taxpayers/**` y `hasRole("ADMIN")` en `DELETE /api/v1/taxpayers/*/cache`, `GET /api/v1/audits` y `GET /api/v1/stats` (rechaza `401`/`403` antes de entrar al controlador).
+  * `INV-07` → `SecurityFilterChain` con `hasRole("CONSUMER")` en `GET /api/v1/taxpayers/{ruc}`, `hasRole("ADMIN")` en `DELETE /api/v1/taxpayers/{ruc}/cache`, `GET /api/v1/audits` y `GET /api/v1/stats`, y `anyRequest().denyAll()` (rechaza `401`/`403` con `ProblemDetail` vía `AuthenticationEntryPoint`/`AccessDeniedHandler` y valida `sub` no vacío `<= 128` vía `OAuth2TokenValidator` antes de entrar al controlador; sin Actuator; Swagger solo en perfil `local`, `ADR-006`).
   * `INV-08` → solo el adaptador SOAP de `infrastructure` conoce la URL del padrón, su XML y su namespace; `domain` y controladores no importan clientes externos.
   * `INV-09` → cálculo de `tasaCacheHit`, `latenciaPromedioMs`, `distribucionPorEstado` y `volumenTotal` en `domain` (o consulta SQL agregada verificada contra la misma especificación pura en tests, usando Java Streams/Lambdas sobre la muestra o `FILTER (WHERE ...)` exacto); excluye rechazos sin evento.
 
@@ -162,7 +162,7 @@ Migración inicial `V1` con Flyway (`12.4.0` vía `spring-boot-starter-flyway` +
 * Índice `idx_registro_auditoria_paginado` sobre `(persistido_en DESC, event_id DESC)`; `COUNT(*)` proporciona `totalElements` y `totalPages` se deriva de `totalElements` y `size`.
 * Restricción de inmutabilidad operativa (`RN-12`): sin operaciones `UPDATE`/`DELETE` en repositorio ni API, con salvaguarda básica de trigger `BEFORE UPDATE OR DELETE` en `V1` y un único usuario de BD en MVP (no equivale a inmutabilidad fuerte frente a un DBA; separación de usuarios diferida).
 * Cálculo de `GET /api/v1/stats` (`DEC-P04`): agregación sobre toda la tabla (`COUNT(*)`, `GROUP BY estado_operacion`, `COALESCE(COUNT(*) FILTER (WHERE origen = 'HIT_CACHE')::DOUBLE PRECISION / NULLIF(COUNT(*) FILTER (WHERE origen IN ('HIT_CACHE', 'FETCHED_SOAP')), 0), 0)`, `COALESCE(AVG(latencia_ms), 0)`). Para alinear `F-001 p.3 §6` (uso de Java Lambdas/Streams), la lógica de transformación/normalización de la respuesta de métricas y validaciones vivirá en `domain`/`application` y se verificará con pruebas unitarias sobre todos los estados y denominador cero.
-* **Autorización en el borde:** `SecurityFilterChain` con `oauth2ResourceServer().jwt()`, `ISSUER_URI` configurable por variable de entorno (`DEC-001`). Reglas declaradas en Spring Security: `GET /api/v1/taxpayers/**` exige `CONSUMER`; `DELETE /api/v1/taxpayers/*/cache`, `GET /api/v1/audits` y `GET /api/v1/stats` exigen `ADMIN`. Todo otro endpoint de API queda denegado por defecto (salvo OpenAPI/Swagger y actuator health si se aprueban en ADR). En laboratorio sin Keycloak, pruebas con `mockJwt()` o emisor JWT local.
+* **Autorización en el borde (`ADR-006`):** `SecurityFilterChain` sin sesión (`STATELESS`, CSRF deshabilitado) con `oauth2ResourceServer().jwt()`, `ISSUER_URI` configurable por variable de entorno (`DEC-001`), claim `roles` (`JWT_ROLES_CLAIM` como override) con `JwtGrantedAuthoritiesConverter` nativo y `OAuth2TokenValidator` para `sub` no vacío `<= 128` caracteres (`401`). Reglas exactas en Spring Security: `GET /api/v1/taxpayers/{ruc}` exige `CONSUMER`; `DELETE /api/v1/taxpayers/{ruc}/cache`, `GET /api/v1/audits` y `GET /api/v1/stats` exigen `ADMIN` (sin jerarquía entre roles); `anyRequest().denyAll()` (rutas no declaradas responden `403` fail-closed, no `404`). Sin Actuator; Swagger (`/v3/api-docs/**`, `/swagger-ui/**`, `/swagger-ui.html`) solo en perfil `local`. Errores `401`/`403` en `ProblemDetail` mediante `AuthenticationEntryPoint` y `AccessDeniedHandler` en `infrastructure/rest/`. En laboratorio sin Keycloak: `mockJwt()` en tests y perfil `local` con `NimbusJwtDecoder` `HS256` vía `JWT_LOCAL_SECRET` más script externo de firma.
 * **Entorno de laboratorio:** Compose local (Redis, Kafka KRaft, PostgreSQL y mock SOAP) sin secretos versionados (solo `.env.example`).
 
 ## 6. Chequeo de constitución
@@ -198,9 +198,8 @@ Migración inicial `V1` con Flyway (`12.4.0` vía `spring-boot-starter-flyway` +
 
 ## 8. Preguntas técnicas abiertas
 
-Las coordenadas Maven, la permanencia temporal de `ClockPort` en `domain/port/` y la no creación de `domain/service/` ya están cerradas en `ADR-001`; la política SOAP quedó cerrada en `ADR-002`, la caída de Redis → `503` en `ADR-003`, la mensajería en `ADR-004` y la persistencia PostgreSQL (`JdbcClient`, Flyway `12.4.0`, esquema `V1` y métricas) en `ADR-005`, todos aprobados. Esas decisiones tampoco se repiten como preguntas abiertas.
+Las coordenadas Maven, la permanencia temporal de `ClockPort` en `domain/port/` y la no creación de `domain/service/` ya están cerradas en `ADR-001`; la política SOAP quedó cerrada en `ADR-002`, la caída de Redis → `503` en `ADR-003`, la mensajería en `ADR-004`, la persistencia PostgreSQL (`JdbcClient`, Flyway `12.4.0`, esquema `V1` y métricas) en `ADR-005` y la seguridad JWT / OAuth2 (claim `roles`, `OAuth2TokenValidator` para `sub`, perfil `local` `HS256` y Swagger solo en `local` sin Actuator) en `ADR-006`, todos aprobados. Esas decisiones tampoco se repiten como preguntas abiertas.
 
 | Pregunta | Bloquea | Dueño |
 | :--- | :--- | :--- |
-| ¿Qué claim JWT transportará los roles `CONSUMER`/`ADMIN` (p. ej. `roles` o `realm_access.roles`) y cómo se firmará el token local mientras Keycloak está diferido? | ADR de seguridad · `R-14` | Kevin |
 | ¿Qué contratos se fijan antes de `tasks.md` para los puntos diferidos de `ADR-005` y `ENT-004` (opcionalidad/estructura de `contenido` en el evento Kafka por estado, respuesta HTTP ante caída de PostgreSQL en `CU-03`/`CU-04`, inclusión de estados en `0` en `distribucionPorEstado`, y si se añade `CHECK` compuesto o separación de usuarios BD más adelante)? | Plan / OpenAPI antes de `tasks.md` · `R-07`, `R-10`, `R-12`, `R-13` | Kevin |
