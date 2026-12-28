@@ -1,6 +1,6 @@
 # PLAN — `001` · Verificación de terceros · cómo se construye
 
-> **Qué es:** el CÓMO técnico de [SPEC 001](spec.md) (`v1.1`). Se redacta contra el estado real del repositorio (`737bf53`), donde aún no existe código fuente de aplicación.
+> **Qué es:** el CÓMO técnico de [SPEC 001](spec.md) (`v1.1`). Se redacta contra el estado real del repositorio (`cf0cb55`), donde aún no existe código fuente de aplicación.
 > **Gobernanza y actualización:** este plan es un **borrador** alineado con la constitución, las fuentes aprobadas y los **ADR-001–ADR-007 aprobados**. Si este plan difiere de esas fuentes o de los ADR aplicables, manda la fuente correspondiente. No se descompondrá `tasks.md` ni se implementará hasta aprobar este plan.
 
 ## 1. Resumen
@@ -11,13 +11,13 @@
 | Spec de referencia | [`docs/04-spec/001-verificacion-terceros/spec.md`](spec.md) · `v1.1` · `b4604e5` |
 | Estado | `borrador · ADR-001–ADR-007 aprobados; aprobación del plan pendiente` |
 | Dueño técnico | Kevin |
-| Rama / HEAD de partida | `main · 737bf53` — si no coincide al arrancar implementación, se detiene |
+| Rama / HEAD de partida | `main · cf0cb55` — si no coincide al arrancar implementación, se detiene |
 
 Se construirá un servicio backend único (`backend/`) con **Arquitectura Limpia (Clean Architecture)**, caché Cache-Aside, adaptación SOAP/XML → JSON con **Apache Camel**, publicación síncrona previa al retorno HTTP de eventos de verificación y consumo asíncrono idempotente con reintentos de persistencia y DLT (`DEC-P07`) hacia un historial inmutable (`R-01`–`R-19`). Se descartan explícitamente del MVP: **`frontend/`** (y pruebas E2E con Playwright), Keycloak (`DEC-001`), Outbox transaccional (`DEC-P08`), filtros u ordenaciones dinámicas en auditorías (`DEC-P05`), borrado automático del historial (`RN-12`) y métricas/SLOs de producción. `RNF-01` sí es un criterio local del MVP y queda pendiente de medición con JMeter (§7).
 
 ## 2. Contraste con el código actual
 
-Estado verificado en `main · 737bf53`: el repositorio solo contiene documentación (`docs/`), el PDF fuente `F-001` y el validador documental (`scripts/validate-docs.cjs`). No existen `pom.xml`, `build.gradle`, `src/`, migraciones, `Dockerfile` ni `compose.yaml`. Entorno local verificado: OpenJDK `25.0.5.1 LTS` (Temurin) y Node `v26.12.1`.
+Estado verificado en `main · cf0cb55`: el repositorio solo contiene documentación (`docs/`), el PDF fuente `F-001` y el validador documental (`scripts/validate-docs.cjs`). No existen `pom.xml`, `build.gradle`, `src/`, migraciones, `Dockerfile` ni `compose.yaml`. Entorno registrado en `ADR-001`/`ADR-007`: OpenJDK `25.0.5.1 LTS` (Temurin), Apache Maven `3.9.16`, Node `v26.12.1` y Docker Desktop en Windows; infraestructura en Linux Mint con Docker `29.1.3` y Compose `2.40.3`.
 
 | Requisito | Qué exige la spec (cita) | Qué hace hoy el código | Veredicto |
 | :--- | :--- | :--- | :--- |
@@ -60,7 +60,7 @@ No hay contradicciones entre `spec.md` y código existente porque aún no existe
   * *Multi-módulo Maven para MVP:* agrega POMs y fricción de build sin beneficio real mientras exista un solo desplegable (ArchUnit protege los límites en test).
   * *Outbox transaccional en MVP:* descartado explícitamente en `DEC-P08`; queda como evolución de producción.
   * *Keycloak y `frontend/` en el MVP:* diferidos (`DEC-001` y alcance actual); la integración JWT se valida con `ISSUER_URI` en fase Keycloak, `mockJwt()` en tests y perfil `local` `HS256` vía `JWT_LOCAL_SECRET` (`ADR-006`).
-  * *Caché en memoria local (Caffeine/`ConcurrentHashMap`):* en un solo nodo MVP sería **más simple y más rápida** para `RNF-01`; se propone Redis por objetivos reales de laboratorio (practicar Redis con TTL/invalidación real, observar concurrencia en JMeter y preparar el diseño para futuras réplicas, además de alinearse con la sugerencia de `F-001 p.3 §6`).
+  * *Caché en memoria local (Caffeine/`ConcurrentHashMap`):* en un solo nodo MVP sería **más simple y más rápida** para `RNF-01`; se selecciona Redis por objetivos reales de laboratorio (practicar Redis con TTL/invalidación real, observar concurrencia en JMeter y preparar el diseño para futuras réplicas, además de alinearse con la sugerencia de `F-001 p.3 §6`).
   * *`@Cacheable` sobre el caso de uso:* filtra Spring al núcleo (`P-01`), introduce riesgo de autoinvocación por proxy y oculta el orden explícito `put` → `publish` → conservar caché ante `503` (`DEC-P08`).
   * *Cachear errores o `NOT_FOUND`:* prohibido por `RN-06` y `DEC-P03`.
 * **ADR en `docs/03-arquitectura/adr/` (ADR-001–ADR-007 aprobados):**
@@ -97,15 +97,16 @@ El paquete raíz es **`dev.kevin.ruc`** (ruta `dev/kevin/ruc`; en las tablas se 
 
 ## 5. Modelo de datos y contratos
 
-### Endpoints REST (propuesta física fiel a `RF-02`, `RF-05`, `RF-09`, `RF-10`, `DEC-P01`–`DEC-P08`)
+### Endpoints REST (contrato físico fiel a `RF-02`, `RF-05`, `RF-09`, `RF-10`, `DEC-P01`–`DEC-P08`)
 
 | Capacidad | Endpoint y rol | Respuesta éxito | Errores (`ProblemDetail`) | Compatibilidad |
 | :--- | :--- | :--- | :--- | :--- |
-| `CU-01` (`R-01`–`R-07`, `R-14`–`R-16`, `R-18`, `R-19`) | `GET /api/v1/taxpayers/{ruc}` · rol `CONSUMER` | `200 OK`: `{ ruc, razonSocial, estadoContribuyente, condicionDomicilio, tipoContribuyente, ubigeo, direccionFiscal, origen, estadoOperacion: "OK" }` | `401`/`403` (auth), `400` (RUC inválido, cero caché/SOAP/evento), `404` (`estadoOperacion: "NOT_FOUND"`), `502` (`estadoOperacion: "ERROR_PROVEEDOR"`), `504` (`estadoOperacion: "TIMEOUT"`), `503` (fallo confirmado de publicación; **sin** `estadoOperacion`) | Nuevo (v1) |
-| `CU-02` (`R-01`, `R-11`, `R-14`) | `DELETE /api/v1/taxpayers/{ruc}/cache` · rol `ADMIN` | `204 No Content` (exista o no la clave, `DEC-P03`) | `401`/`403` (**antes** de validar RUC), `400` (RUC inválido) | Nuevo (v1) |
-| `CU-03` (`R-10`, `R-12`, `R-14`) | `GET /api/v1/audits?page=0&size=20` · rol `ADMIN` (`size` máx. `100`) | `200 OK`: `{ items, page, size, totalElements, totalPages }` (`DEC-P05`) | `401`/`403`, `400` (`page < 0`, `size < 1` o `size > 100`, tipo inválido) | Nuevo (v1) |
-| `CU-04` (`R-13`, `R-14`) | `GET /api/v1/stats` · rol `ADMIN` | `200 OK`: `{ volumenTotal, distribucionPorEstado, tasaCacheHit, latenciaPromedioMs }` (`DEC-P04`) | `401`/`403` | Nuevo (v1) |
+| `CU-01` (`R-01`–`R-07`, `R-14`–`R-16`, `R-18`, `R-19`) | `GET /api/v1/taxpayers/{ruc}` · rol `CONSUMER` | `200 OK`: `{ ruc, razonSocial, estadoContribuyente, condicionDomicilio, tipoContribuyente, ubigeo, direccionFiscal, origen, estadoOperacion: "OK" }` | `401`/`403` (auth), `400` (RUC inválido, cero caché/SOAP/evento), `404` (`estadoOperacion: "NOT_FOUND"`), `502` (`estadoOperacion: "ERROR_PROVEEDOR"`), `504` (`estadoOperacion: "TIMEOUT"`), `503` (Redis no disponible o fallo confirmado de publicación; **sin** `estadoOperacion`; `ADR-003`, `DEC-P08`) | Nuevo (v1) |
+| `CU-02` (`R-01`, `R-11`, `R-14`) | `DELETE /api/v1/taxpayers/{ruc}/cache` · rol `ADMIN` | `204 No Content` (exista o no la clave, `DEC-P03`) | `401`/`403` (**antes** de validar RUC), `400` (RUC inválido), `503` (Redis no disponible; no responde `204`; `ADR-003`) | Nuevo (v1) |
+| `CU-03` (`R-10`, `R-12`, `R-14`) | `GET /api/v1/audits?page=0&size=20` · rol `ADMIN` (`size` máx. `100`) | `200 OK`: `{ items, page, size, totalElements, totalPages }` (`DEC-P05`) | `401`/`403`, `400` (`page < 0`, `size < 1` o `size > 100`, tipo inválido), `503` (PostgreSQL no disponible; cierre de `ADR-005`) | Nuevo (v1) |
+| `CU-04` (`R-13`, `R-14`) | `GET /api/v1/stats` · rol `ADMIN` | `200 OK`: `{ volumenTotal, distribucionPorEstado, tasaCacheHit, latenciaPromedioMs }` (`DEC-P04`) | `401`/`403`, `503` (PostgreSQL no disponible; cierre de `ADR-005`) | Nuevo (v1) |
 
+* **Caída de PostgreSQL:** `CU-03` y `CU-04` responden `503 ProblemDetail` con detalle genérico, sin exponer SQL ni datos de conexión. Esto no cambia `CU-01`, que no espera la persistencia histórica; en `CU-05` se aplican los reintentos y el DLT de `ADR-004`/`ADR-005`.
 * **Orden exacto de `latenciaMs` (`DEC-P04`):** inicia justo tras superar auth y validación de RUC en `CU-01`; termina justo cuando resultado y `EventoVerificacion` están construidos, **antes** de `eventPublisherPort.publish(...)`. `RNF-01` (`< 50 ms` local en `HIT_CACHE`) se mide aparte como tiempo HTTP total de extremo a extremo.
 * **Orden estable en `GET /api/v1/audits` (`ADR-005`):** no expone parámetros de orden ni filtros (`DEC-P05`). Usa `ORDER BY persistido_en DESC, event_id DESC` para mantener páginas estables.
 * **Campos de cada elemento de `items` en `CU-03`:** `{ eventId, ruc, consultadoPor, consultadoEn, estadoOperacion, origen, latenciaMs, persistidoEn }` (sin exponer XML crudo).
@@ -122,7 +123,7 @@ El paquete raíz es **`dev.kevin.ruc`** (ruta `dev/kevin/ruc`; en las tablas se 
   * HTTP 5xx, SOAP Fault, XML mal estructurado o cualquier campo obligatorio ausente → `ERROR_PROVEEDOR` (no cacheable).
 * **Reintentos SOAP/Camel:** ninguno en el MVP; una sola tentativa, sin `redelivery` ni reintentos automáticos (`ADR-002`). Cualquier cambio futuro exige revisar el ADR y el presupuesto total de `3s` (`RNF-02`, `DEC-P05`).
 
-### Caché temporal (propuesta Redis, `ENT-002`, `EST-01`)
+### Caché temporal (Redis, `ENT-002`, `EST-01`)
 
 * Clave: `taxpayer:ruc:{ruc}` (11 dígitos validados).
 * Valor: JSON de `Contribuyente` (`ENT-001`) — nunca guarda errores, `NOT_FOUND` ni metadatos de respuesta.
@@ -130,7 +131,7 @@ El paquete raíz es **`dev.kevin.ruc`** (ruta `dev/kevin/ruc`; en las tablas se 
 * Invalidación (`CU-02`): `DEL taxpayer:ruc:{ruc}`; si devuelve `0` o `1`, responde `204 No Content`.
 * Conservación en fallo de publicación (`DEC-P08`): `put(...)` ocurre antes de `publish(...)` y **no** se revierte si falla el broker.
 
-### Mensajería asíncrona (propuesta Kafka, `ENT-004`, `ENT-007`, `EST-02`)
+### Mensajería asíncrona (Kafka, `ENT-004`, `ENT-007`, `EST-02`)
 
 * Tópicos: `ruc.verification.events` (`KAFKA_TOPIC_EVENTS`, principal, **3 particiones para laboratorio**) y `ruc.verification.events.dlt` (`KAFKA_TOPIC_DLT`, descarte aislado).
 * Clave de partición: `eventId` (UUID), con reparto por hash y sin garantía de orden por RUC; la idempotencia sigue apoyándose en `event_id` (`RN-08`).
@@ -138,10 +139,13 @@ El paquete raíz es **`dev.kevin.ruc`** (ruta `dev/kevin/ruc`; en las tablas se 
   * JMeter solo genera llamadas HTTP a `CU-01` con RUCs mockeados; **no es el consumer de Kafka**.
   * El consumer es `@KafkaListener`/`CU-05` del gateway, dentro de un *consumer group* de auditoría. Como máximo 3 consumers del mismo grupo pueden estar activos con 3 particiones; se pueden usar 3 hilos del listener o 3 instancias, y una cuarta instancia queda idle.
   * Al usar `eventId` como clave, los RUCs mockeados no garantizan una partición por RUC: la prueba observa el reparto real por hash, la persistencia y la idempotencia.
-* Payload JSON `ENT-004`: `{ eventId, ruc, consultadoPor, consultadoEn, estadoOperacion, origen, latenciaMs, contenido, emitidoEn }` *(cerrar antes de `tasks.md` si `contenido` es opcional/nullable o su estructura por `estadoOperacion`; no bloquea el `INSERT` en PostgreSQL según `ADR-005`)*.
+* Payload JSON `ENT-004`: `{ eventId, ruc, consultadoPor, consultadoEn, estadoOperacion, origen, latenciaMs, contenido, emitidoEn }`.
+  * `contenido` es opcional y nullable: el productor lo emite como `null` en `OK`, `NOT_FOUND`, `ERROR_PROVEEDOR` y `TIMEOUT` durante el MVP, sin subesquemas por estado. `CU-05` acepta su ausencia o `null` y no lo envía a DLT por ese motivo; no se persiste en `V1` (`ADR-005`).
+  * `emitidoEn` es obligatorio en el payload y debe usar formato ISO-8601 UTC con sufijo `Z`. `CU-05` valida su presencia y formato antes de persistir; su ausencia o un formato inválido es una violación de contrato no reintentable hacia `.dlt`. No se persiste en `V1` (`ADR-005`).
+  * `origen` sigue la regla de mapeo `estadoOperacion ↔ origen` de §5 · Esquema físico: obligatorio en `OK` y `null` en los otros estados; su valor `null` en un estado no `OK` no convierte el evento en corrupto.
 * Publicador (`CU-01`): `acks=all`, `enable.idempotence=true`, `linger.ms=0`, `max.block.ms=5000`, `request.timeout.ms=2000`, `delivery.timeout.ms=5000` y espera aplicativa del `Future` `KAFKA_SEND_TIMEOUT_MS=5500`. Son cotas distintas y no forman una única cota HTTP total. Un fallo confirmado se traduce a `503 ProblemDetail`; no espera a `CU-05` (`RNF-04`, `DEC-P08`).
 * Consumidor (`CU-05`):
-  * Deserialización defensiva con `ErrorHandlingDeserializer` y validación explícita del esquema: bytes corruptos, JSON inválido o campos obligatorios ausentes son **no reintentables** y van directo a `.dlt` con `motivoError` y `mensajeOriginal`, sin bloquear la partición (`RN-09`, `ENT-007`).
+  * Deserialización defensiva con `ErrorHandlingDeserializer` y validación explícita del esquema: bytes corruptos, JSON inválido, campos obligatorios ausentes o violaciones de contrato/dominio —incluida una combinación `estadoOperacion ↔ origen` inválida (`OK` con `origen = null`, o `TIMEOUT` con `origen = FETCHED_SOAP`) y `emitidoEn` ausente o inválido— deben clasificarse como **no reintentables** y enviarse directo a `.dlt` con `motivoError` y `mensajeOriginal`, sin pasar por los reintentos de persistencia ni bloquear la partición (`RN-09`, `ENT-007`).
   * Idempotencia: `INSERT ... ON CONFLICT (event_id) DO NOTHING`; duplicado se descarta silenciosamente (`RN-08`).
   * Reinicio: si PostgreSQL confirma el insert y después falla el commit del offset, Kafka reentrega y la PK `event_id` evita un segundo registro; el offset se confirma solo después de persistir, detectar duplicado o publicar en DLT.
   * Fallo de persistencia: **1 intento inicial + 3 reintentos** (4 intentos totales) con espera exponencial `1s`, `2s`, `4s` (`DEC-P07`); agotados, envío a `.dlt` con `motivoError` y `recibidoEn`.
@@ -150,7 +154,7 @@ El paquete raíz es **`dev.kevin.ruc`** (ruta `dev/kevin/ruc`; en las tablas se 
 
 Migración inicial `V1` con Flyway (`12.4.0` vía `spring-boot-starter-flyway` + `flyway-database-postgresql`) y acceso mediante `JdbcClient` (`ADR-005`; proyecto verde, sin datos previos ni backfill):
 
-* Tabla `registro_auditoria` (8 campos de `ENT-005`; `contenido` y `emitido_en` se omiten en `V1` y permanecen en `ENT-004` si hacen falta):
+* Tabla `registro_auditoria` (8 campos de `ENT-005`; `contenido` y `emitido_en` se omiten en `V1` y no se persisten; sus contratos en `ENT-004` están cerrados en §5):
   * `event_id` `UUID PRIMARY KEY` (unicidad física de `RN-08`).
   * `ruc` `CHAR(11) NOT NULL` (`CHECK (ruc ~ '^[0-9]{11}$')`).
   * `consultado_por` `VARCHAR(128) NOT NULL` (claim `sub` del JWT).
@@ -159,11 +163,13 @@ Migración inicial `V1` con Flyway (`12.4.0` vía `spring-boot-starter-flyway` +
   * `origen` `VARCHAR(32) NULL` (`CHECK` sobre `HIT_CACHE`, `FETCHED_SOAP` o `NULL`).
   * `latencia_ms` `BIGINT NOT NULL CHECK (latencia_ms >= 0)`.
   * `persistido_en` `TIMESTAMPTZ NOT NULL DEFAULT NOW()`.
+* **Regla de mapeo `estadoOperacion ↔ origen` (cierre de `ADR-005`):** `OK` exige `origen` `HIT_CACHE` o `FETCHED_SOAP`; `NOT_FOUND`, `ERROR_PROVEEDOR` y `TIMEOUT` usan `origen = null`, de modo que los errores no entran en el denominador de `tasaCacheHit` (`RN-11`, `ENT-003`, `DEC-P04`). La regla se valida al construir `ENT-004`/`ENT-005` en dominio/aplicación con tests; **no** se añade un `CHECK` compuesto a `V1` y `ADR-005` queda sin enmienda.
 * Índice `idx_registro_auditoria_paginado` sobre `(persistido_en DESC, event_id DESC)`; `COUNT(*)` proporciona `totalElements` y `totalPages` se deriva de `totalElements` y `size`.
-* Restricción de inmutabilidad operativa (`RN-12`): sin operaciones `UPDATE`/`DELETE` en repositorio ni API, con salvaguarda básica de trigger `BEFORE UPDATE OR DELETE` en `V1` y un único usuario de BD en MVP (no equivale a inmutabilidad fuerte frente a un DBA; separación de usuarios diferida).
+* Restricción de inmutabilidad operativa (`RN-12`): sin operaciones `UPDATE`/`DELETE` en repositorio ni API, con salvaguarda básica de trigger `BEFORE UPDATE OR DELETE` en `V1` y un único usuario de BD en MVP (no equivale a inmutabilidad fuerte frente a un DBA). La separación de usuarios/roles PostgreSQL queda fuera del MVP por `ADR-005` y no bloquea `tasks.md`.
 * Cálculo de `GET /api/v1/stats` (`DEC-P04`): agregación sobre toda la tabla (`COUNT(*)`, `GROUP BY estado_operacion`, `COALESCE(COUNT(*) FILTER (WHERE origen = 'HIT_CACHE')::DOUBLE PRECISION / NULLIF(COUNT(*) FILTER (WHERE origen IN ('HIT_CACHE', 'FETCHED_SOAP')), 0), 0)`, `COALESCE(AVG(latencia_ms), 0)`). Para alinear `F-001 p.3 §6` (uso de Java Lambdas/Streams), la lógica de transformación/normalización de la respuesta de métricas y validaciones vivirá en `domain`/`application` y se verificará con pruebas unitarias sobre todos los estados y denominador cero.
+* Contrato de `distribucionPorEstado`: la respuesta siempre incluye las cuatro claves `{ "OK": 0, "NOT_FOUND": 0, "ERROR_PROVEEDOR": 0, "TIMEOUT": 0 }`, sustituyendo cada cero por su conteo real; incluso con el histórico vacío se devuelven las cuatro claves en `0`. La normalización se prueba con histórico vacío, estados ausentes y todos los estados presentes.
 * **Autorización en el borde (`ADR-006`):** `SecurityFilterChain` sin sesión (`STATELESS`, CSRF deshabilitado) con `oauth2ResourceServer().jwt()`, `ISSUER_URI` configurable por variable de entorno (`DEC-001`), claim `roles` (`JWT_ROLES_CLAIM` como override) con `JwtGrantedAuthoritiesConverter` nativo y `OAuth2TokenValidator` para `sub` no vacío `<= 128` caracteres (`401`). Reglas exactas en Spring Security: `GET /api/v1/taxpayers/{ruc}` exige `CONSUMER`; `DELETE /api/v1/taxpayers/{ruc}/cache`, `GET /api/v1/audits` y `GET /api/v1/stats` exigen `ADMIN` (sin jerarquía entre roles); `anyRequest().denyAll()` (rutas no declaradas responden `403` fail-closed, no `404`). Sin Actuator; Swagger (`/v3/api-docs/**`, `/swagger-ui/**`, `/swagger-ui.html`) solo en perfil `local`. Errores `401`/`403` en `ProblemDetail` mediante `AuthenticationEntryPoint` y `AccessDeniedHandler` en `infrastructure/rest/`. En laboratorio sin Keycloak: `mockJwt()` en tests y perfil `local` con `NimbusJwtDecoder` `HS256` vía `JWT_LOCAL_SECRET` más script externo de firma.
-* **Entorno de laboratorio:** Compose local (Redis, Kafka KRaft, PostgreSQL y mock SOAP) sin secretos versionados (solo `.env.example`).
+* **Entorno de laboratorio:** topología híbrida aprobada en `ADR-007`: gateway JVM en Windows e infraestructura (Redis, Kafka KRaft, PostgreSQL y WireMock) en Linux Mint por Ethernet; contingencia con el mismo `infra/compose.yaml` en Windows usando `INFRA_HOST=127.0.0.1`, y Testcontainers en Windows para integración aislada. Sin secretos versionados (solo `.env.example`).
 
 ## 6. Chequeo de constitución
 
@@ -185,6 +191,7 @@ Migración inicial `V1` con Flyway (`12.4.0` vía `spring-boot-starter-flyway` +
 | **Frontera exacta de `latenciaMs` vs `RNF-01`** | `VerificarContribuyenteService` | Usar `System.nanoTime()` entre post-validación RUC y construcción de `EventoVerificacion`, excluyendo `publish(...)`, persistencia y serialización HTTP (`DEC-P04`). |
 | **Compatibilidad Java 25 + Spring Boot `4.1.3` + Apache Camel `4.22.3` + Spring Kafka** | Build / dependencias | Stack fijado en `ADR-001` y mensajería en `ADR-004`; Camel se limita a SOAP en `ADR-002`. La convergencia real de dependencias, Springdoc y ArchUnit debe validarse al crear `backend/pom.xml`. |
 | **Caída de Redis (no especificada en `spec.md`)** | `cachePort` en `CU-01`/`CU-02` | Resuelto en `ADR-003` aprobado: `CU-01` y `CU-02` responden `503 ProblemDetail`; `CU-02` no finge `204`. |
+| **Origen inconsistente por escritura directa** | `V1` y `tasaCacheHit` | La regla de mapeo `estadoOperacion ↔ origen` se protege en dominio/aplicación; `V1` no tiene `CHECK` compuesto por decisión de este plan. Un `INSERT` externo podría violarla y distorsionar la métrica; si se exige defensa física, hay que enmendar `ADR-005` antes de crear `V1`. |
 | **DLT sin reproceso automático** | `CU-05` / `ruc.verification.events.dlt` | Límite aceptado en MVP: los mensajes quedan aislados para inspección manual; no hay comando de reintento ni reproceso automático. |
 | **Concurrencia / cache stampede y duplicados** | `CU-01` y `CU-05` | En `CU-01` MVP es aceptable doble lectura al padrón bajo carrera fría; en `CU-05`, `PRIMARY KEY (event_id)` + `ON CONFLICT DO NOTHING` garantiza idempotencia sin condiciones de carrera. |
 | **Crecimiento indefinido de `registro_auditoria`** | `GET /api/v1/stats` y disco | Aceptado en MVP (`DEC-P05`: sin borrado automático). El índice `(persistido_en DESC, event_id DESC)` cubre `CU-03`; si el volumen crece fuera de laboratorio, planificar particionado/retención o preagregación. |
@@ -196,10 +203,7 @@ Migración inicial `V1` con Flyway (`12.4.0` vía `spring-boot-starter-flyway` +
   * `shortcut: /api/v1/stats agrega toda la tabla en tiempo real, escalar a tabla resumen/materializada cuando el volumen de auditoría degrade latencia (DEC-P04, DEC-P05)`
   * `shortcut: sin Keycloak ni rotación de claves en laboratorio, activar ISSUER_URI real al desplegar Keycloak (DEC-001)`
 
-## 8. Preguntas técnicas abiertas
+## 8. Puntos diferidos de `ADR-005`
 
-Las coordenadas Maven, la permanencia temporal de `ClockPort` en `domain/port/` y la no creación de `domain/service/` ya están cerradas en `ADR-001`; la política SOAP quedó cerrada en `ADR-002`, la caída de Redis → `503` en `ADR-003`, la mensajería en `ADR-004`, la persistencia PostgreSQL (`JdbcClient`, Flyway `12.4.0`, esquema `V1` y métricas) en `ADR-005` y la seguridad JWT / OAuth2 (claim `roles`, `OAuth2TokenValidator` para `sub`, perfil `local` `HS256` y Swagger solo en `local` sin Actuator) en `ADR-006`, todos aprobados. Esas decisiones tampoco se repiten como preguntas abiertas.
-
-| Pregunta | Bloquea | Dueño |
-| :--- | :--- | :--- |
-| ¿Qué contratos se fijan antes de `tasks.md` para los puntos diferidos de `ADR-005` y `ENT-004` (opcionalidad/estructura de `contenido` en el evento Kafka por estado, respuesta HTTP ante caída de PostgreSQL en `CU-03`/`CU-04`, inclusión de estados en `0` en `distribucionPorEstado`, y si se añade `CHECK` compuesto o separación de usuarios BD más adelante)? | Plan / OpenAPI antes de `tasks.md` · `R-07`, `R-10`, `R-12`, `R-13` | Kevin |
+No quedan preguntas técnicas abiertas de `ADR-005`/`ENT-004` en este borrador: los contratos cerrados están en §5 (endpoints, mensajería y esquema físico).
+La descomposición de `tasks.md` sigue bloqueada hasta que Kevin apruebe el plan; este cierre no equivale a esa aprobación.

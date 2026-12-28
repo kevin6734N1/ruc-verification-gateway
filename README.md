@@ -54,4 +54,4 @@ Para ver los diagramas, abre los Markdown con un visor compatible con Mermaid. H
 
 ## Siguiente paso
 
-`DEC-P01`–`DEC-P08`, la constitución, los documentos base y **ADR-001–ADR-007** quedaron aprobados; la [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) está en `v1.1` (`2026-12-24`). El siguiente paso es resolver las preguntas de [`plan.md`](docs/04-spec/001-verificacion-terceros/plan.md) §8, aprobar el plan y después descomponer las tareas (Keycloak queda diferido a una fase posterior sobre Linux Mint con Docker Engine).
+`DEC-P01`–`DEC-P08`, la constitución, los documentos base y **ADR-001–ADR-007** quedaron aprobados; la [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) está en `v1.1` (`2026-12-24`). El siguiente paso es revisar y aprobar [`plan.md`](docs/04-spec/001-verificacion-terceros/plan.md) —cuyo borrador cierra en §5 los puntos diferidos de `ADR-005`— y después descomponer las tareas (Keycloak queda diferido a una fase posterior sobre Linux Mint con Docker Engine).
