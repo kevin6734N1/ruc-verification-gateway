@@ -1,7 +1,7 @@
 # PLAN — `001` · Verificación de terceros · cómo se construye
 
-> **Qué es:** el CÓMO técnico de [SPEC 001](spec.md) (`v1.1`). Se redacta contra el estado real del repositorio (`b4604e5`), donde aún no existe código fuente de aplicación.
-> **Gobernanza y actualización:** este plan es un **borrador redactado antes de la aprobación de los ADR**. Se actualiza ahora contra la constitución, las fuentes aprobadas y los **ADR-001–ADR-006 aprobados**. Si este plan difiere de esas fuentes o de los ADR aplicables, manda la fuente correspondiente. No se descompondrá `tasks.md` ni se implementará hasta aprobar los ADR aplicables y este plan.
+> **Qué es:** el CÓMO técnico de [SPEC 001](spec.md) (`v1.1`). Se redacta contra el estado real del repositorio (`11b552d`), donde aún no existe código fuente de aplicación.
+> **Gobernanza y actualización:** este plan es un **borrador** alineado con la constitución, las fuentes aprobadas y los **ADR-001–ADR-007 aprobados**. Si este plan difiere de esas fuentes o de los ADR aplicables, manda la fuente correspondiente. No se descompondrá `tasks.md` ni se implementará hasta aprobar este plan.
 
 ## 1. Resumen
 
@@ -9,15 +9,15 @@
 | :--- | :--- |
 | Feature | `001 · Verificación de terceros` |
 | Spec de referencia | [`docs/04-spec/001-verificacion-terceros/spec.md`](spec.md) · `v1.1` · `b4604e5` |
-| Estado | `borrador · ADR-001–ADR-006 aprobados; ADR-007 y aprobación del plan pendientes` |
+| Estado | `borrador · ADR-001–ADR-007 aprobados; aprobación del plan pendiente` |
 | Dueño técnico | Kevin |
-| Rama / HEAD de partida | `main · b4604e5` — si no coincide al arrancar implementación, se detiene |
+| Rama / HEAD de partida | `main · 11b552d` — si no coincide al arrancar implementación, se detiene |
 
 Se construirá un servicio backend único (`backend/`) con **Arquitectura Limpia (Clean Architecture)**, caché Cache-Aside, adaptación SOAP/XML → JSON con **Apache Camel**, publicación síncrona previa al retorno HTTP de eventos de verificación y consumo asíncrono idempotente con reintentos de persistencia y DLT (`DEC-P07`) hacia un historial inmutable (`R-01`–`R-19`). Se descartan explícitamente del MVP: **`frontend/`** (y pruebas E2E con Playwright), Keycloak (`DEC-001`), Outbox transaccional (`DEC-P08`), filtros u ordenaciones dinámicas en auditorías (`DEC-P05`), borrado automático del historial (`RN-12`) y métricas/SLOs de producción. `RNF-01` sí es un criterio local del MVP y queda pendiente de medición con JMeter (§7).
 
 ## 2. Contraste con el código actual
 
-Estado verificado en `main · b4604e5`: el repositorio solo contiene documentación (`docs/`), el PDF fuente `F-001` y el validador documental (`scripts/validate-docs.cjs`). No existen `pom.xml`, `build.gradle`, `src/`, migraciones, `Dockerfile` ni `compose.yaml`. Entorno local verificado: OpenJDK `25.0.5.1 LTS` (Temurin) y Node `v26.12.1`.
+Estado verificado en `main · 11b552d`: el repositorio solo contiene documentación (`docs/`), el PDF fuente `F-001` y el validador documental (`scripts/validate-docs.cjs`). No existen `pom.xml`, `build.gradle`, `src/`, migraciones, `Dockerfile` ni `compose.yaml`. Entorno local verificado: OpenJDK `25.0.5.1 LTS` (Temurin) y Node `v26.12.1`.
 
 | Requisito | Qué exige la spec (cita) | Qué hace hoy el código | Veredicto |
 | :--- | :--- | :--- | :--- |
@@ -45,7 +45,7 @@ No hay contradicciones entre `spec.md` y código existente porque aún no existe
 
 ## 3. Decisión técnica (referenciada a los ADR)
 
-* **Stack y versiones (ADR-001–ADR-006 aprobados; ADR-007 pendiente):**
+* **Stack y versiones (ADR-001–ADR-007 aprobados):**
   * Lenguaje y runtime: **Java 25 LTS** (verificado en entorno: Temurin `25.0.5.1 LTS`); **Java 21 LTS** solo como respaldo si una dependencia específica lo exigiera (`ADR-001`).
   * Framework y web: **Spring Boot 4.1.3**, REST, `ProblemDetail` RFC 9457, Spring Security OAuth2 Resource Server, Spring Validation (`ADR-001`).
   * Adaptación SOAP: **Apache Camel 4.22.3 LTS** (`camel-spring-boot-starter`, **Opción A seleccionada** en [`ADR-002`](../../03-arquitectura/adr/ADR-002-adaptacion-soap.md)).
@@ -54,7 +54,7 @@ No hay contradicciones entre `spec.md` y código existente porque aún no existe
   * Mensajería y DLT: **Spring Kafka** sobre Apache Kafka en modo KRaft (sin ZooKeeper), un tópico principal y un tópico DLT; **Apache Camel queda limitado a SOAP/XML** ([`ADR-004`](../../03-arquitectura/adr/ADR-004-mensajeria-kafka-y-dlt.md), aprobado).
   * Persistencia: PostgreSQL con **`JdbcClient`** y **Flyway `12.4.0`** (`spring-boot-starter-flyway` + `flyway-database-postgresql`), tabla `registro_auditoria` con clave primaria `event_id` ([`ADR-005`](../../03-arquitectura/adr/ADR-005-persistencia-postgresql-inmutable.md), aprobado).
   * Contrato API: OpenAPI 3 (Springdoc).
-  * Pruebas: **JUnit 5** (unitarias e integración), **ArchUnit** (regla `P-01`), **JMeter** (concurrencia y carga en `backend/perf/`), Testcontainers o Compose en Linux Mint (`ADR-007`) y WireMock para escenarios SOAP (`~1.2s`, `> 3s`, `404`, error, XML roto y campo obligatorio ausente). **Playwright** queda diferido para pruebas E2E cuando exista `frontend/`.
+  * Pruebas: **JUnit 5** (unitarias), **Testcontainers** sobre Docker Desktop en Windows (integración aislada con PostgreSQL, Redis y Kafka, `ADR-001`/`ADR-007`), **ArchUnit** (regla `P-01`), **JMeter** (concurrencia y carga en `backend/perf/` contra el homelab Compose en Linux Mint, `ADR-007`) y WireMock para escenarios SOAP (`~1.2s`, `> 3s`, `404`, error, XML roto y campo obligatorio ausente). **Playwright** queda diferido para pruebas E2E cuando exista `frontend/`.
 * **Patrón elegido:** **Arquitectura Limpia (Clean Architecture)** con tres anillos pragmáticos (`domain` → `application` → `infrastructure`, con puertos de salida en `application/port/out/`, de entrada en `application/port/in/` y `ClockPort` conservado en `domain/port/` por ahora según `ADR-001`) dentro de un **único proyecto Maven** en `backend/`, vigilados por ArchUnit (`P-01`). No se crea `domain/service/` en este MVP. Flujo `CU-01`: Cache-Aside + publicación previa síncrona al broker con confirmación (`DEC-P08`) + consumidor asíncrono idempotente (`RNF-04`).
 * **Alternativas descartadas:**
   * *Multi-módulo Maven para MVP:* agrega POMs y fricción de build sin beneficio real mientras exista un solo desplegable (ArchUnit protege los límites en test).
@@ -63,14 +63,14 @@ No hay contradicciones entre `spec.md` y código existente porque aún no existe
   * *Caché en memoria local (Caffeine/`ConcurrentHashMap`):* en un solo nodo MVP sería **más simple y más rápida** para `RNF-01`; se propone Redis por objetivos reales de laboratorio (practicar Redis con TTL/invalidación real, observar concurrencia en JMeter y preparar el diseño para futuras réplicas, además de alinearse con la sugerencia de `F-001 p.3 §6`).
   * *`@Cacheable` sobre el caso de uso:* filtra Spring al núcleo (`P-01`), introduce riesgo de autoinvocación por proxy y oculta el orden explícito `put` → `publish` → conservar caché ante `503` (`DEC-P08`).
   * *Cachear errores o `NOT_FOUND`:* prohibido por `RN-06` y `DEC-P03`.
-* **ADR en `docs/03-arquitectura/adr/` (ADR-001–ADR-006 aprobados; ADR-007 pendiente):**
-  1. [`ADR-001`](../../03-arquitectura/adr/ADR-001-stack-y-estructura-modular.md) — Stack base, coordenadas Maven, Clean Architecture y estructura `backend/` · `frontend/` (fuera MVP) · `docs/` · **aprobado 2026-12-27**.
+* **ADR en `docs/03-arquitectura/adr/` (ADR-001–ADR-007 aprobados):**
+  1. [`ADR-001`](../../03-arquitectura/adr/ADR-001-stack-y-estructura-modular.md) — Stack base, coordenadas Maven, Clean Architecture, Testcontainers en Windows y estructura `backend/` · `frontend/` (fuera MVP) · `docs/` · **aprobado 2026-12-27 · enmendado 2026-12-28**.
   2. [`ADR-002`](../../03-arquitectura/adr/ADR-002-adaptacion-soap.md) — Adaptación SOAP/XML (`getDatosPrincipales`): **Opción A (Apache Camel) seleccionada**, siete campos obligatorios, timeout total de `3s` y sin reintentos SOAP · **aprobado 2026-12-27**.
   3. [`ADR-003`](../../03-arquitectura/adr/ADR-003-cache-redis.md) — Caché temporal con Redis (puertos según `ADR-001`, `RedisCacheAdapter` en `infrastructure/cache/`) · **aprobado 2026-12-27**.
   4. [`ADR-004`](../../03-arquitectura/adr/ADR-004-mensajeria-kafka-y-dlt.md) — Mensajería Spring Kafka, acks/timeouts, DLT (`DEC-P07`) y timeout incierto (`DEC-P08`) · **aprobado 2026-12-28**.
   5. [`ADR-005`](../../03-arquitectura/adr/ADR-005-persistencia-postgresql-inmutable.md) — Persistencia PostgreSQL (`JdbcClient`, Flyway `12.4.0`, esquema `V1` sin `contenido`/`emitido_en`, inmutabilidad operativa y métricas) · **aprobado 2026-12-27**.
-  6. [`ADR-006`](../../03-arquitectura/adr/ADR-006-seguridad-jwt-oauth2.md) — Seguridad JWT / OAuth2 (matchers exactos, `anyRequest().denyAll()`, `roles` plano, `OAuth2TokenValidator` para `sub`, Swagger solo en `local` sin Actuator, `mockJwt()` + perfil `local` `HS256`) · **aprobado 2026-12-27**.
-  7. [`ADR-007`](../../03-arquitectura/adr/ADR-007-topologia-homelab-docker.md) — Topología híbrida Windows + laptop secundaria Linux Mint (Docker, **prueba con cable Ethernet**).
+  6. [`ADR-006`](../../03-arquitectura/adr/ADR-006-seguridad-jwt-oauth2.md) — Seguridad JWT / OAuth2 (matchers exactos, `anyRequest().denyAll()`, `roles` plano, `OAuth2TokenValidator` para `sub`, Swagger solo en `local` sin Actuator, `mockJwt()` + perfil `local` `HS256`) · **aprobado 2026-12-27 · enmendado 2026-12-28**.
+  7. [`ADR-007`](../../03-arquitectura/adr/ADR-007-topologia-homelab-docker.md) — Topología híbrida Windows (`16 GB RAM`) + Linux Mint (`12 GB RAM`) por Ethernet directo, contingencia local en Windows reutilizando `infra/compose.yaml`, puertos enlazados a `${INFRA_HOST}` y Testcontainers en Windows · **aprobado 2026-12-28**.
 * **Restricciones heredadas:** `P-01`–`P-06`, `DEC-001`–`DEC-004`, `DEC-007`, `DEC-P01`–`DEC-P08`. Los valores numéricos (`60s`, `3s`, `?page=0&size=20` máx. `100`, `< 50 ms`) son parámetros de laboratorio (`DEC-P05`).
 
 ## 4. Dónde vive el dominio
@@ -107,7 +107,7 @@ El paquete raíz es **`dev.kevin.ruc`** (ruta `dev/kevin/ruc`; en las tablas se 
 | `CU-04` (`R-13`, `R-14`) | `GET /api/v1/stats` · rol `ADMIN` | `200 OK`: `{ volumenTotal, distribucionPorEstado, tasaCacheHit, latenciaPromedioMs }` (`DEC-P04`) | `401`/`403` | Nuevo (v1) |
 
 * **Orden exacto de `latenciaMs` (`DEC-P04`):** inicia justo tras superar auth y validación de RUC en `CU-01`; termina justo cuando resultado y `EventoVerificacion` están construidos, **antes** de `eventPublisherPort.publish(...)`. `RNF-01` (`< 50 ms` local en `HIT_CACHE`) se mide aparte como tiempo HTTP total de extremo a extremo.
-* **Propuesta de orden estable en `GET /api/v1/audits`:** no expone parámetros de orden ni filtros (`DEC-P05`). Internamente se propone `ORDER BY persistido_en DESC, event_id DESC` para evitar páginas inestables; confirmar en ADR.
+* **Orden estable en `GET /api/v1/audits` (`ADR-005`):** no expone parámetros de orden ni filtros (`DEC-P05`). Usa `ORDER BY persistido_en DESC, event_id DESC` para mantener páginas estables.
 * **Campos de cada elemento de `items` en `CU-03`:** `{ eventId, ruc, consultadoPor, consultadoEn, estadoOperacion, origen, latenciaMs, persistidoEn }` (sin exponer XML crudo).
 
 ### Adaptación SOAP mock (`DEC-P01`, `R-03`, `R-06`, `R-19`)

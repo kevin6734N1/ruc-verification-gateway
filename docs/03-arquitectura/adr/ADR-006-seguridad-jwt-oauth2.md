@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Estado | `aprobado · 2026-12-27` |
-| Fecha | `2026-12-27` |
+| Estado | `aprobado · 2026-12-27 · enmendado 2026-12-28` |
+| Fecha | `2026-12-27 · enmendado 2026-12-28` |
 | Dueño | Kevin |
 | Requisitos | `RF-11`, `RN-15`, `RNF-03`, `DEC-001`, `DEC-P02`, `P-01`, `P-03`, `CU-01`–`CU-04`, `ENT-003`, `INV-07` |
 
@@ -26,7 +26,7 @@ En `CU-02`, la autenticación y autorización deben ejecutarse **antes** de vali
    - Resto de rutas → `anyRequest().denyAll()`. Toda ruta no declarada queda denegada *fail-closed*: responde **`403`** (no `404`) ante peticiones autenticadas y `401` ante peticiones sin autenticación válida.
 3. **Excepciones públicas (sin Actuator en el MVP):**
    - Solo `/v3/api-docs/**`, `/swagger-ui/**` y `/swagger-ui.html` quedan permitidos en perfil `local`; fuera de `local` caen en `anyRequest().denyAll()`.
-   - **Sin Actuator en el MVP:** `ADR-001` no incluye `spring-boot-starter-actuator` y `ADR-007` no define healthchecks. Si en el futuro se activa la Opción B con el gateway en Docker Compose, se añadirá entonces.
+   - **Sin Actuator en el MVP:** `ADR-001` no incluye `spring-boot-starter-actuator` y `ADR-007` no define healthchecks. La contingencia local en Windows de `ADR-007` mantiene el gateway en JVM sin `Dockerfile` ni servicio `gateway` en Compose, por lo que tampoco requiere Actuator; solo se añadirá si en una fase futura se contenedoriza el gateway.
 4. **Evaluación previa al controlador y `ProblemDetail` (`401`/`403`):**
    - Al vivir en `SecurityFilterChain`, `401` y `403` se emiten antes de entrar al controlador o validar el RUC (garantiza `CU-02`, `DEC-P04`, `INV-01` e `INV-07`).
    - Las respuestas `401` y `403` se formatean con `ProblemDetail` mediante `AuthenticationEntryPoint` y `AccessDeniedHandler` propios en `infrastructure/rest/` (`ADR-001`), **no** mediante `@RestControllerAdvice`, porque los errores del `SecurityFilterChain` ocurren antes del `DispatcherServlet`. Sin exponer el token ni detalles internos (`P-03`).
@@ -58,6 +58,7 @@ En `CU-02`, la autenticación y autorización deben ejecutarse **antes** de vali
 - **Cierre *fail-closed*:** las rutas no declaradas responden `403` (no `404`) ante peticiones autenticadas gracias a `anyRequest().denyAll()`.
 - No se versionan tokens ni secretos/claves reales en el repositorio (`P-03`).
 
-## Aprobación
+## Aprobación y enmiendas
 
-**ADR aprobado formalmente por Kevin el `2026-12-27`.**
+- **Aprobación inicial:** aprobado formalmente por Kevin el `2026-12-27`.
+- **Enmienda `2026-12-28` (aprobada por Kevin junto con `ADR-007`):** §3 actualizado para reflejar que la contingencia de `ADR-007` corre en Windows sin `Dockerfile` ni servicio `gateway` en Compose, manteniendo la exclusión de Actuator en el MVP.

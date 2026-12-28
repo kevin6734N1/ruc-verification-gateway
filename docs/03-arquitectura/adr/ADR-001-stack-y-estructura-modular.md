@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Estado | `aprobado · 2026-12-27` |
-| Fecha | `2026-12-27` |
+| Estado | `aprobado · 2026-12-27 · enmendado 2026-12-28` |
+| Fecha | `2026-12-27 · enmendado 2026-12-28` |
 | Dueño | Kevin |
 | Requisitos | `P-01`, `P-02`, `P-04`, `RNF-05`, `F-001 p.3 §6` |
 
@@ -14,7 +14,7 @@
 ## Decisión
 
 1. **Stack base (aprobado):** Java 25 LTS + Spring Boot 4.1.3 + Apache Camel 4.22.3 LTS (`camel-spring-boot-starter`, solo adaptación SOAP/XML según `ADR-002`) + **Spring Kafka** para mensajería (detalle en `ADR-004`) + Maven (`3.9.x`, idealmente con `mvnw`) + Springdoc OpenAPI 3. Java 21 LTS solo sería respaldo si una dependencia específica lo exigiera. **Coordenadas Maven:** `groupId=dev.kevin.ruc`, `artifactId=ruc-verification-gateway`; el paquete base permanece en `dev.kevin.ruc`.
-2. **Pruebas:** JUnit 5 (unitarias e integración), ArchUnit (reglas de arquitectura `P-01`), **JMeter** (carga y concurrencia en laboratorio). **Playwright** queda anotado para pruebas E2E cuando exista `frontend/` (fuera del alcance de este MVP).
+2. **Pruebas (suite completa):** JUnit 5 (unitarias), **Testcontainers** sobre Docker Desktop en Windows + WireMock + `mockJwt()` (integración aislada con ciclo de vida efímero por corrida, ejercitando Flyway `V1`, trigger de inmutabilidad e idempotencia por `eventId` de `ADR-005` sin saturar Mint), **ArchUnit** (reglas de arquitectura `P-01`), **JMeter** (carga y concurrencia en laboratorio contra el homelab, `ADR-007`) y **Playwright** (E2E, diferido para cuando exista `frontend/`, fuera del alcance de este MVP).
 3. **Arquitectura:** **Arquitectura Limpia (Clean Architecture)** en un **único módulo Maven** con tres anillos pragmáticos (`domain` → `application` → `infrastructure`), donde toda dependencia apunta hacia adentro. **Regla de puertos:** cada puerto vive junto a su consumidor. Los puertos de salida que solo usa la capa de aplicación (`CachePort`, `PadronPort`, `EventPublisherPort`, `AuditRepositoryPort`) viven en `application/port/out/`; los puertos de entrada que consumen los controladores REST, en `application/port/in/`. **`ClockPort` se conserva en `domain/port/` por ahora**, para inyectar un reloj falso en reglas de dominio que dependan de hora o TTL; su alcance se precisa abajo. Los **casos de uso**, en `application/service/`; los **adaptadores**, en `infrastructure/`. `domain` no contiene interfaces de infraestructura ni se crea `domain/service/` en este MVP.
 4. **Orden de carpetas sugerido en la raíz del repositorio:**
 
@@ -50,7 +50,7 @@ ruc-verification-gateway/
 │   │           ├── architecture/  # Regla ArchUnit: Clean Architecture y P-01 / RNF-05
 │   │           ├── domain/        # Tests unitarios puros (Ruc, métricas DEC-P04)
 │   │           ├── application/   # Tests de casos de uso con dobles en memoria
-│   │           └── integration/   # Tests integración (WireMock, Redis, Kafka, PostgreSQL, mockJwt)
+│   │           └── integration/   # Tests integración con Testcontainers (Redis, Kafka, PostgreSQL), WireMock y mockJwt
 │   ├── pom.xml
 │   └── mvnw / mvnw.cmd
 ├── frontend/                      # FUERA DE ALCANCE MVP (futuro UI básico + E2E con Playwright)
@@ -79,6 +79,8 @@ ruc-verification-gateway/
 - **Riesgo de sobre-capas en Clean Architecture:** si se añaden mappers/DTOs redundantes entre `domain` y `application` para un MVP de 4 endpoints, el código se infla sin ganar claridad; usar 3 anillos pragmáticos (`domain` / `application` / `infrastructure`) evita ese exceso manteniendo el principio de inversión de dependencias.
 - **Riesgo de compatibilidad:** la combinación aprobada es Java 25 LTS + Spring Boot 4.1.3 + Camel 4.22.3 LTS + Spring Kafka; validar la convergencia de dependencias, Springdoc OpenAPI y ArchUnit al inicializar `pom.xml`.
 
-## Decisiones de cierre
+## Decisiones de cierre y enmiendas
 
 No quedan abiertas las preguntas sobre coordenadas Maven, ubicación actual de `ClockPort` o creación de `domain/service`: quedan fijadas en la sección **Decisión**. `domain/service/` solo se reevaluará si aparece una regla pura que cruce varios modelos del dominio; los casos de uso siguen en `application/service/`.
+
+- **Enmienda `2026-12-28` (aprobada por Kevin junto con `ADR-007`):** se incorpora **Testcontainers** en Windows en la estrategia de pruebas para aislar datos y ciclo de vida en integración (completando las 5 capas: unitarias, integración, arquitectura, carga y E2E diferido).

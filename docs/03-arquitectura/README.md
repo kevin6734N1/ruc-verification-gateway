@@ -1,16 +1,16 @@
 # 03 — Arquitectura
 
-Estado: `borrador`.
+Estado: `aprobado · 2026-12-28`.
 
-Aprobados: ADR-001, ADR-002, ADR-003, ADR-004, ADR-005 y ADR-006. El resto son **borradores** para revisión y aprobación de Kevin antes de pasar a `tasks.md` e implementación (`docs/00-constitucion.md` §4):
+Todos los ADR de arquitectura (`ADR-001`–`ADR-007`) están **aprobados**; el siguiente paso obligatorio es aprobar `plan.md` antes de pasar a `tasks.md` e implementación (`docs/00-constitucion.md` §4):
 
-- [ADR-001 · Stack base y estructura de carpetas](adr/ADR-001-stack-y-estructura-modular.md) — `aprobado · 2026-12-27`
+- [ADR-001 · Stack base y estructura de carpetas](adr/ADR-001-stack-y-estructura-modular.md) — `aprobado · 2026-12-27 · enmendado 2026-12-28`
 - [ADR-002 · Adaptación SOAP/XML (`getDatosPrincipales`)](adr/ADR-002-adaptacion-soap.md) — `aprobado · 2026-12-27 · sin reintentos SOAP`
 - [ADR-003 · Caché temporal con Redis (Cache-Aside)](adr/ADR-003-cache-redis.md) — `aprobado · 2026-12-27`
 - [ADR-004 · Mensajería asíncrona, idempotencia y DLT con Kafka](adr/ADR-004-mensajeria-kafka-y-dlt.md) — `aprobado · 2026-12-28`
 - [ADR-005 · Persistencia e inmutabilidad en PostgreSQL](adr/ADR-005-persistencia-postgresql-inmutable.md) — `aprobado · 2026-12-27`
-- [ADR-006 · Seguridad JWT / OAuth2 y estrategia sin Keycloak](adr/ADR-006-seguridad-jwt-oauth2.md) — `aprobado · 2026-12-27`
-- [ADR-007 · Topología híbrida Windows + laptop secundaria Linux Mint (Docker)](adr/ADR-007-topologia-homelab-docker.md) — `borrador · en revisión`
+- [ADR-006 · Seguridad JWT / OAuth2 y estrategia sin Keycloak](adr/ADR-006-seguridad-jwt-oauth2.md) — `aprobado · 2026-12-27 · enmendado 2026-12-28`
+- [ADR-007 · Topología híbrida Windows + laptop secundaria Linux Mint (Docker)](adr/ADR-007-topologia-homelab-docker.md) — `aprobado · 2026-12-28`
 
 `F-001 p.3 §6` menciona Java 25 LTS, Spring Boot 4.x, Camel, Redis, Kafka, PostgreSQL y OpenAPI como escenario técnico de soporte. Esa mención es una entrada para evaluar, no una decisión aprobada hasta que se aprueben los ADR correspondientes.
 
