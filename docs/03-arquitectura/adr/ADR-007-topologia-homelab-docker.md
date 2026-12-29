@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Estado | `aprobado · 2026-12-28` |
+| Estado | `aprobado · 2026-12-28 · enmendado 2026-12-28` |
 | Fecha | `2026-12-28` |
 | Dueño | Kevin |
 | Requisitos | `DEC-001`, `DEC-002`, `DEC-P05`, `RNF-01`, `RNF-02`, `RNF-04`, `P-03` |
@@ -29,7 +29,7 @@ El laboratorio dispone de dos equipos: **Windows (`16 GB RAM`)** para desarrollo
 3. **Aislamiento y seguridad de `infra/compose.yaml` (`P-03`):** publicar los puertos del gateway exclusivamente en `${INFRA_HOST}` (nunca `0.0.0.0`, ya que Docker inserta reglas en `iptables` que eluden `ufw`), verificar con `ss -lnt` / `ss -lntp` al levantar la pila y no ejecutar limpiezas globales de Docker. Esta garantía aplica a `infra/compose.yaml` (no sustituye la higiene del host ni de `ufw`).
 4. **Servicios MVP y Kafka KRaft:**
    - `redis` arranca con `--requirepass`; `postgres` usa BD `ruc_gateway` con volumen persistente propio; `wiremock` monta `infra/wiremock/` (`ADR-002`).
-   - `kafka` corre en KRaft (broker único, replicación `1`) separando bind interno y anuncio externo: `KAFKA_LISTENERS=INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092,CONTROLLER://0.0.0.0:29093` y `KAFKA_ADVERTISED_LISTENERS=INTERNAL://kafka:29092,EXTERNAL://${INFRA_HOST}:9092` (sin publicar `29093` al host). Spring Kafka (`KafkaAdmin`/`NewTopic`) crea `ruc.verification.events` (`3` particiones) y `.dlt` (`ADR-004`) sin contenedor `kafka-init`.
+   - `kafka` corre en KRaft (broker único, replicación `1`) separando bind interno y anuncio externo: `KAFKA_LISTENERS=INTERNAL://:29092,EXTERNAL://:9092,CONTROLLER://:29093` (host vacío equivalente a `0.0.0.0` dentro del contenedor, requerido por `apache/kafka:3.9.0`) y `KAFKA_ADVERTISED_LISTENERS=INTERNAL://kafka:29092,EXTERNAL://${INFRA_HOST}:9092` (sin publicar `29093` al host). Spring Kafka (`KafkaAdmin`/`NewTopic`) crea `ruc.verification.events` (`3` particiones) y `.dlt` (`ADR-004`) sin contenedor `kafka-init`.
    - **Keycloak (`DEC-001`):** puerto `8180` y `profile: [auth]` quedan reservados; no se declara en `compose.yaml` durante el MVP inicial.
 5. **Frontera de pruebas:** Mint atiende ejecución manual, Swagger (`local`), curl y JMeter (`backend/perf/`). Las pruebas automatizadas de integración corren en Windows con **Testcontainers** para aislar datos y ciclo de vida efímero por corrida sin saturar Mint; deben ejercitar explícitamente Flyway `V1`, el trigger de inmutabilidad y la idempotencia por `eventId` (`ADR-005`).
 
@@ -42,7 +42,7 @@ Secretos e `INFRA_HOST` van solo en `.env` (ignorado); solo `infra/.env.example`
 | Gateway (`backend/`) | `8080` (Windows) | `SERVER_PORT=8080`, `JWT_ROLES_CLAIM=roles`, `JWT_LOCAL_SECRET=<en-env>` *(solo `local`, `>= 32` bytes)* | Camel SOAP (`ADR-002`) + Spring Kafka (`ADR-004`); perfil `local` `HS256` incompatible con `ISSUER_URI` real (`ADR-006`) |
 | Redis | `${INFRA_HOST}:6379` | `REDIS_HOST=<ip-mint>`, `REDIS_PORT=6379`, `REDIS_PASSWORD=<en-env>`, `CACHE_TTL_SECONDS=60` | `--requirepass` obligatorio (`ADR-003`) |
 | PostgreSQL | `${INFRA_HOST}:5432` | `DB_URL=jdbc:postgresql://<ip-mint>:5432/ruc_gateway`, `DB_USER=<en-env>`, `DB_PASSWORD=<en-env>` | Volumen propio; esquema `V1` con Flyway (`ADR-005`) |
-| Kafka (KRaft) | `${INFRA_HOST}:9092` / `29092` interno | `KAFKA_BOOTSTRAP_SERVERS=<ip-mint>:9092`, `KAFKA_TOPIC_EVENTS=ruc.verification.events`, `KAFKA_TOPIC_DLT=ruc.verification.events.dlt`, `KAFKA_SEND_TIMEOUT_MS=5500` | `KAFKA_LISTENERS` en `0.0.0.0`, `KAFKA_ADVERTISED_LISTENERS` en `${INFRA_HOST}`; timeouts/acks en `ADR-004` |
+| Kafka (KRaft) | `${INFRA_HOST}:9092` / `29092` interno | `KAFKA_BOOTSTRAP_SERVERS=<ip-mint>:9092`, `KAFKA_TOPIC_EVENTS=ruc.verification.events`, `KAFKA_TOPIC_DLT=ruc.verification.events.dlt`, `KAFKA_SEND_TIMEOUT_MS=5500` | `KAFKA_LISTENERS` con host vacío (`:puerto`), `KAFKA_ADVERTISED_LISTENERS` en `${INFRA_HOST}`; timeouts/acks en `ADR-004` |
 | WireMock | `${INFRA_HOST}:8081` | `SOAP_BASE_URL=http://<ip-mint>:8081`, `SOAP_TIMEOUT_MS=3000` | Stubs `getDatosPrincipales` (`ADR-002`) |
 | Keycloak *(diferido)* | `${INFRA_HOST}:8180` *(reservado)* | `ISSUER_URI=http://<ip-mint>:8180/realms/<realm>` | Fase `auth`; *realm* debe emitir `roles` planos (`ADR-006`) |
 
@@ -75,3 +75,7 @@ flowchart LR
 ## Aprobación
 
 **ADR aprobado formalmente por Kevin el `2026-12-28`**, junto con las enmiendas atómicas en `ADR-001` (Testcontainers en Windows para pruebas de integración aisladas) y `ADR-006` §3 (alineación de la contingencia en Windows sin `Dockerfile` ni Actuator).
+
+## Enmiendas
+
+- **Enmienda `2026-12-28` · bind de `KAFKA_LISTENERS` con host vacío (aprobada por Kevin):** en `infra/compose.yaml`, `KAFKA_LISTENERS` usa host vacío (`:puerto`) porque `apache/kafka:3.9.0` deriva `advertised.listeners` del controller desde su bind y rechaza el arranque si se especifica `0.0.0.0` explícito. Dentro del contenedor sigue escuchando en todas las interfaces y `KAFKA_ADVERTISED_LISTENERS` queda exactamente `INTERNAL://kafka:29092,EXTERNAL://${INFRA_HOST}:9092`; topología intacta y produce/consume verificado en Opción A (`<ip-mint>`) y Opción B (`127.0.0.1`).

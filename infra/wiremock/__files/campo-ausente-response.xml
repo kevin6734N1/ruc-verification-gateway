@@ -1,0 +1,14 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:serv="http://service.consultaruc.registro.servicio2.sunat.gob.pe">
+  <soapenv:Body>
+    <serv:getDatosPrincipalesResponse>
+      <serv:ddp_numruc>20000000006</serv:ddp_numruc>
+      <serv:ddp_nombre>EMPRESA CAMPO AUSENTE SAC</serv:ddp_nombre>
+      <serv:desc_estado>ACTIVO</serv:desc_estado>
+      <serv:desc_flag22>HABIDO</serv:desc_flag22>
+      <serv:desc_tpoemp>PERSONA JURIDICA</serv:desc_tpoemp>
+      <!-- FALTA <serv:ddp_ubigeo> (campo obligatorio DEC-P01) -> ERROR_PROVEEDOR -->
+      <serv:desc_tipvia>AV.</serv:desc_tipvia>
+      <serv:ddp_nomvia>AUSENTE 789</serv:ddp_nomvia>
+    </serv:getDatosPrincipalesResponse>
+  </soapenv:Body>
+</soapenv:Envelope>

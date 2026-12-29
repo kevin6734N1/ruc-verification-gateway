@@ -19,12 +19,12 @@ Estado: `aprobado (Kevin · 2026-12-20)` para constitución, documentos base y S
 | [Estados](02-dominio/estados.md) | Estados lógicos `EST-01`–`EST-02` | `aprobado` |
 | [03-arquitectura/README.md](03-arquitectura/README.md) | Arquitectura y ADR (`ADR-001`–`ADR-007`); todos aprobados | `aprobado · 2026-12-28` |
 | [ADR-001 · Stack y estructura](03-arquitectura/adr/ADR-001-stack-y-estructura-modular.md) | Stack base, Clean Architecture, Testcontainers y carpetas `backend/`, `frontend/`, `docs/` | `aprobado · 2026-12-27 · enmendado 2026-12-28` |
-| [ADR-002 · Adaptación SOAP](03-arquitectura/adr/ADR-002-adaptacion-soap.md) | Apache Camel seleccionado (`getDatosPrincipales`); siete campos obligatorios, timeout total y sin reintentos SOAP | `aprobado · 2026-12-27` |
+| [ADR-002 · Adaptación SOAP](03-arquitectura/adr/ADR-002-adaptacion-soap.md) | Apache Camel seleccionado (`getDatosPrincipales`); siete campos obligatorios, timeout total, sin reintentos SOAP y 3 RUCs normales en WireMock | `aprobado · 2026-12-27 · enmendado 2026-12-29` |
 | [ADR-003 · Caché Redis](03-arquitectura/adr/ADR-003-cache-redis.md) | Cache-Aside (`CachePort` en `application/port/out/`), TTL e invalidación | `aprobado · 2026-12-27` |
 | [ADR-004 · Mensajería Kafka](03-arquitectura/adr/ADR-004-mensajeria-kafka-y-dlt.md) | Publicación previa, reintentos y DLT | `aprobado · 2026-12-28` |
 | [ADR-005 · Persistencia PostgreSQL](03-arquitectura/adr/ADR-005-persistencia-postgresql-inmutable.md) | Flyway 12.4.0, `JdbcClient`, esquema `registro_auditoria`, idempotencia e inmutabilidad operativa | `aprobado · 2026-12-27` |
 | [ADR-006 · Seguridad JWT](03-arquitectura/adr/ADR-006-seguridad-jwt-oauth2.md) | OAuth2 Resource Server y pruebas sin Keycloak | `aprobado · 2026-12-27 · enmendado 2026-12-28` |
-| [ADR-007 · Topología Docker](03-arquitectura/adr/ADR-007-topologia-homelab-docker.md) | Gateway en Windows + servicios Docker en Linux Mint por Ethernet directo; contingencia en Windows | `aprobado · 2026-12-28` |
+| [ADR-007 · Topología Docker](03-arquitectura/adr/ADR-007-topologia-homelab-docker.md) | Gateway en Windows + servicios Docker en Linux Mint por Ethernet directo; contingencia en Windows | `aprobado · 2026-12-28 · enmendado 2026-12-28` |
 | [04-spec/README.md](04-spec/README.md) | Orientación y estado de las specs | `SPEC 001 y PLAN 001 aprobados; TASKS 001 listo` |
 | [SPEC 001 · Verificación de terceros](04-spec/001-verificacion-terceros/spec.md) | QUÉ y PORQUÉ del MVP del gateway RUC | `v1.1 · aprobación base 2026-12-20; actualización 2026-12-24` |
 | [PLAN 001 · Verificación de terceros](04-spec/001-verificacion-terceros/plan.md) | CÓMO técnico del MVP; alineado con ADR-001–ADR-007 aprobados | `aprobado · 2026-12-28` |

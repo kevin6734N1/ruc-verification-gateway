@@ -1,0 +1,14 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:serv="http://service.consultaruc.registro.servicio2.sunat.gob.pe">
+  <soapenv:Body>
+    <serv:getDatosPrincipalesResponse>
+      <serv:ddp_numruc>20000000003</serv:ddp_numruc>
+      <serv:ddp_nombre>EMPRESA PRUEBA LENTA SAC</serv:ddp_nombre>
+      <serv:desc_estado>ACTIVO</serv:desc_estado>
+      <serv:desc_flag22>HABIDO</serv:desc_flag22>
+      <serv:desc_tpoemp>PERSONA JURIDICA</serv:desc_tpoemp>
+      <serv:ddp_ubigeo>150101</serv:ddp_ubigeo>
+      <serv:desc_tipvia>AV.</serv:desc_tipvia>
+      <serv:ddp_nomvia>LENTA 456</serv:ddp_nomvia>
+    </serv:getDatosPrincipalesResponse>
+  </soapenv:Body>
+</soapenv:Envelope>

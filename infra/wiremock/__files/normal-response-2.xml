@@ -1,0 +1,15 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:serv="http://service.consultaruc.registro.servicio2.sunat.gob.pe">
+  <soapenv:Body>
+    <serv:getDatosPrincipalesResponse>
+      <serv:ddp_numruc>20000000007</serv:ddp_numruc>
+      <serv:ddp_nombre>DISTRIBUIDORA ANDINA PRUEBA SRL</serv:ddp_nombre>
+      <serv:desc_estado>ACTIVO</serv:desc_estado>
+      <serv:desc_flag22>HABIDO</serv:desc_flag22>
+      <serv:desc_tpoemp>SOCIEDAD COMERCIAL DE RESP. LTDA</serv:desc_tpoemp>
+      <serv:ddp_ubigeo>150131</serv:ddp_ubigeo>
+      <serv:desc_tipvia>JR.</serv:desc_tipvia>
+      <serv:ddp_nomvia>LOS ANDES 456</serv:ddp_nomvia>
+      <serv:ddp_telefonos>911222333</serv:ddp_telefonos>
+    </serv:getDatosPrincipalesResponse>
+  </soapenv:Body>
+</soapenv:Envelope>

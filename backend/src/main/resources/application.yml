@@ -1,0 +1,55 @@
+# application.yml — Configuración externalizada del gateway (ADR-007).
+# Los secretos NUNCA se versionan: se inyectan por variables de entorno (P-03).
+# Plantilla de variables en `infra/.env.example`. Sin valores reales en este archivo.
+
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: ruc-verification-gateway
+
+  # Redis (ADR-003). Timeout corto de cliente para no ocultar caídas ni bloquear CU-01.
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: ${REDIS_TIMEOUT_MS:300}
+
+  # PostgreSQL + Flyway (ADR-005). FLYWAY_ENABLED=false permite excluirla en perfiles de test.
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://127.0.0.1:5432/ruc_gateway}
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+  flyway:
+    enabled: ${FLYWAY_ENABLED:true}
+
+  # Kafka (ADR-004).
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9092}
+
+  # OAuth2 Resource Server (ADR-006). ISSUER_URI real solo en la fase Keycloak (DEC-001);
+  # en laboratorio se usa el perfil `local` con HS256 (ver application-local.yml).
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${ISSUER_URI:}
+
+# Configuración propia del gateway. Se enlaza con @ConfigurationProperties en
+# `infrastructure/config/` cuando cada pieza se implemente (T-03 en adelante).
+app:
+  cache:
+    ttl-seconds: ${CACHE_TTL_SECONDS:60}          # DEC-P05
+  soap:
+    base-url: ${SOAP_BASE_URL:http://127.0.0.1:8081}
+    timeout-ms: ${SOAP_TIMEOUT_MS:3000}           # DEC-P05 / RNF-02
+  kafka:
+    topic-events: ${KAFKA_TOPIC_EVENTS:ruc.verification.events}
+    topic-dlt: ${KAFKA_TOPIC_DLT:ruc.verification.events.dlt}
+    send-timeout-ms: ${KAFKA_SEND_TIMEOUT_MS:5500} # ADR-004
+  security:
+    jwt:
+      roles-claim: ${JWT_ROLES_CLAIM:roles}       # ADR-006
+      # El secreto HS256 solo existe en application-local.yml y se inyecta por JWT_LOCAL_SECRET, sin default.

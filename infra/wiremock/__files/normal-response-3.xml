@@ -1,0 +1,15 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:serv="http://service.consultaruc.registro.servicio2.sunat.gob.pe">
+  <soapenv:Body>
+    <serv:getDatosPrincipalesResponse>
+      <serv:ddp_numruc>20000000008</serv:ddp_numruc>
+      <serv:ddp_nombre>SERVICIOS LOGISTICOS PRUEBA EIRL</serv:ddp_nombre>
+      <serv:desc_estado>ACTIVO</serv:desc_estado>
+      <serv:desc_flag22>HABIDO</serv:desc_flag22>
+      <serv:desc_tpoemp>EMPRESA INDIVIDUAL DE RESP. LTDA</serv:desc_tpoemp>
+      <serv:ddp_ubigeo>040101</serv:ddp_ubigeo>
+      <serv:desc_tipvia>CAL.</serv:desc_tipvia>
+      <serv:ddp_nomvia>COMERCIO 789</serv:ddp_nomvia>
+      <serv:ddp_actividad>TRANSPORTE DE CARGA</serv:ddp_actividad>
+    </serv:getDatosPrincipalesResponse>
+  </soapenv:Body>
+</soapenv:Envelope>

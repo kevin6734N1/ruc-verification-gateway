@@ -1,0 +1,5 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:serv="http://service.consultaruc.registro.servicio2.sunat.gob.pe">
+  <soapenv:Body>
+    <serv:getDatosPrincipalesResponse>
+      <serv:ddp_numruc>20000000005</serv:ddp_numruc>
+      <serv:ddp_nombre>XML ROTO SIN CERRAR

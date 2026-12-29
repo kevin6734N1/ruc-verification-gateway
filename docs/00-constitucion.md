@@ -5,7 +5,7 @@
 | Estado | `aprobado` |
 | Aprobación | Kevin · 2026-12-20 |
 | Dueño | Kevin |
-| Versión / fecha | `v4 · 2026-12-19` |
+| Versión / fecha | `v5 · 2026-12-29` |
 | Ámbito | Principios técnicos, documentación y trazabilidad de `ruc-verification-gateway` |
 
 ## 1. Propiedad y precedencia
@@ -22,7 +22,7 @@ Este documento es la **única fuente de la constitución técnica y documental**
 | :--- | :--- | :--- |
 | `P-01` | Las reglas de negocio no dependen de frameworks, transporte, persistencia ni mensajería. | Prueba de arquitectura que rechace imports de Spring, Camel, Kafka, Redis, JDBC/JPA y clientes HTTP desde el módulo de dominio. |
 | `P-02` | Todo cambio de comportamiento entra acompañado de las pruebas que lo demuestran. | Revisión del cambio: cada requisito modificado cita su prueba; la prueba debe fallar cuando se revierte el cambio. |
-| `P-03` | Las credenciales, claves privadas y secretos no se versionan ni se registran en logs. | Escaneo de secretos sobre el diff y revisión de configuraciones: solo se versionan ejemplos sin valores reales. |
+| `P-03` | Las credenciales, claves privadas, secretos, IPs reales de red local, rutas/usuarios personales y borradores de posibles issues no se versionan ni se registran en logs; todo dato local sensible y la lista de posibles issues se documentan únicamente en `output/` (carpeta no versionada). | Escaneo de secretos y datos locales sobre el diff, revisión de configuraciones (solo ejemplos sin valores reales) y validación de que `output/` permanece en `.gitignore`. |
 | `P-04` | Los contratos públicos y su documentación se actualizan en el mismo cambio. | Revisión del cambio: toda modificación de API, eventos o persistencia cita la actualización correspondiente de spec, plan y contrato aplicable. |
 | `P-05` | Todo requisito, caso de uso y entidad tiene un origen citable y IDs estables. | La matriz de `docs/01-requerimientos/matrices.md` no debe tener IDs huérfanos ni vínculos que contradigan los declarados en RF/CU; `scripts/validate-docs.cjs` comprueba RN↔RF/CU en ambas direcciones y la simetría RF↔CU. Cada elemento cita `F-001` con página/sección o una `DEC-*` aprobada. Los IDs retirados se marcan `obsoleto`, no se reutilizan. |
 | `P-06` | La spec cita las fuentes; no crea requisitos espontáneos. Los diagramas UML son vistas Mermaid embebidas en el `.md` dueño; HTML se reserva para carriles de implementación. | Revisión de la spec: cada historia y requisito enlaza `RN-*`, `RF-*`, `RNF-*`, `CU-*`, `ACT-*`, `ENT-*` o `EST-*`. Revisión de cada `D-*`: cita los IDs que representa, usa el formato permitido y no introduce reglas ausentes en sus documentos dueños. |
@@ -49,7 +49,7 @@ Este documento es la **única fuente de la constitución técnica y documental**
 | Spec de una feature | `docs/04-spec/` | Escribirla antes de aprobar sus fuentes |
 | Plan y tareas | `docs/04-spec/<NNN>-<area>/` | Implementar sin plan aprobado |
 | Validación documental | `scripts/validate-docs.cjs` · resultados locales en `output/` | Mantener el validador canónico solo en material ignorado |
-| Borradores y evidencias de sesión | `output/` | Presentar ese material ignorado como historial versionado |
+| Borradores, datos locales y posibles issues | `output/` | Versionar IPs reales, datos locales o listas de posibles issues, o presentar `output/` como historial versionado |
 
 ## 4. Orden obligatorio de trabajo
 
@@ -77,3 +77,4 @@ Los principios se añaden o se marcan `derogado (motivo)`; no se borra el histor
 | 2026-12-19 | `P-01`–`P-06` | Constitución v2 y mapa `docs/` | Separar operación de agentes, propiedad documental y trazabilidad de origen | Aprobado (Kevin · 2026-12-20) |
 | 2026-12-19 | `P-05`, `P-06` | Constitución v3: actores, estados y Mermaid | Incorporar `ACT-*`/`EST-*` y reservar HTML para carriles de implementación según `DEC-007` | Aprobado (Kevin · 2026-12-20) |
 | 2026-12-19 | `P-05`, `P-06` | Constitución v4: trazabilidad inversa, índice único y validador canónico | Corregir vínculos RN↔RF/CU, registrar `DEC-P06`/`DEC-P07` y hacer reproducible la validación | Aprobado (Kevin · 2026-12-20) |
+| 2026-12-29 | `P-03` | Constitución v5: prohibir versionar IPs reales, datos locales y posibles issues; confinarlos a `output/` | Evitar exposición de datos de red locales y mantener borradores de posibles issues fuera del historial versionado | Aprobado (Kevin · 2026-12-29) |

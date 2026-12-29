@@ -1,0 +1,74 @@
+name: ruc-gateway
+
+# Infraestructura de laboratorio (ADR-007). Topología Opción A: gateway JVM en Windows,
+# estos 4 contenedores en Linux Mint. Contingencia Opción B: mismo archivo en Windows con
+# INFRA_HOST=127.0.0.1.
+#
+# Seguridad (P-03, ADR-007 §3): los puertos se publican SOLO en ${INFRA_HOST}, nunca en
+# 0.0.0.0 (Docker inserta reglas iptables que eluden ufw). Verificar con `ss -lntp` al
+# levantar. Secretos e INFRA_HOST viven en `.env` (ignorado por git); solo `.env.example`
+# se versiona sin valores reales.
+#
+# Fuera de alcance MVP: sin Keycloak (DEC-001), sin kafka-init (KafkaAdmin/NewTopic de
+# Spring Kafka crean los tópicos, ADR-004), sin Dockerfile ni servicio `gateway`, sin
+# healthchecks ni Actuator (ADR-006/ADR-007).
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    # ADR-003: --requirepass obligatorio.
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD requerido en infra/.env}"]
+    ports:
+      - "${INFRA_HOST:?INFRA_HOST requerido en infra/.env}:6379:6379"
+    volumes:
+      - redisdata:/data
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ruc_gateway}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER requerido en infra/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD requerido en infra/.env}
+    ports:
+      - "${INFRA_HOST:?INFRA_HOST requerido en infra/.env}:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  kafka:
+    image: apache/kafka:3.9.0
+    # KRaft, broker único, replicación 1 (ADR-007 §4 y enmienda 2026-12-28).
+    # Bind interno con host vacío (:puerto, requerido por apache/kafka:3.9.0; equivale a 0.0.0.0
+    # dentro del contenedor) separado del anuncio externo en ${INFRA_HOST}. Solo 9092 se publica.
+    environment:
+      CLUSTER_ID: ${KAFKA_CLUSTER_ID:-MkU3OEVBNTcwNTJENDM2Qg}
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9092,CONTROLLER://:29093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://${INFRA_HOST}:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:29093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    ports:
+      - "${INFRA_HOST:?INFRA_HOST requerido en infra/.env}:9092:9092"
+    volumes:
+      - kafkadata:/var/lib/kafka/data
+
+  wiremock:
+    image: wiremock/wiremock:3.9.0
+    # Stubs del padrón SOAP `getDatosPrincipales` (ADR-002). Ver `wiremock/README.md`
+    # para la convención RUC -> escenario.
+    ports:
+      - "${INFRA_HOST:?INFRA_HOST requerido en infra/.env}:8081:8080"
+    volumes:
+      - ./wiremock/mappings:/home/wiremock/mappings:ro
+      - ./wiremock/__files:/home/wiremock/__files:ro
+
+volumes:
+  redisdata:
+  pgdata:
+  kafkadata:

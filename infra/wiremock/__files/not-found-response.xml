@@ -1,0 +1,6 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:serv="http://service.consultaruc.registro.servicio2.sunat.gob.pe">
+  <soapenv:Body>
+    <!-- RUC inexistente: respuesta vacía, sin ningún campo ddp_* (DEC-P03 -> NOT_FOUND) -->
+    <serv:getDatosPrincipalesResponse/>
+  </soapenv:Body>
+</soapenv:Envelope>

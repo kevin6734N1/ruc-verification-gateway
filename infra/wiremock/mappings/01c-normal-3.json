@@ -1,0 +1,16 @@
+{
+  "name": "normal-3 ~1.2s (RUC 20000000008)",
+  "request": {
+    "method": "POST",
+    "bodyPatterns": [
+      { "contains": "getDatosPrincipales" },
+      { "contains": "20000000008" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "fixedDelayMilliseconds": 1200,
+    "headers": { "Content-Type": "text/xml;charset=UTF-8" },
+    "bodyFileName": "normal-response-3.xml"
+  }
+}

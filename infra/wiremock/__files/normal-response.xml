@@ -1,0 +1,17 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:serv="http://service.consultaruc.registro.servicio2.sunat.gob.pe">
+  <soapenv:Body>
+    <serv:getDatosPrincipalesResponse>
+      <serv:ddp_numruc>20000000001</serv:ddp_numruc>
+      <serv:ddp_nombre>EMPRESA PRUEBA NORMAL SAC</serv:ddp_nombre>
+      <serv:desc_estado>ACTIVO</serv:desc_estado>
+      <serv:desc_flag22>HABIDO</serv:desc_flag22>
+      <serv:desc_tpoemp>PERSONA JURIDICA</serv:desc_tpoemp>
+      <serv:ddp_ubigeo>150101</serv:ddp_ubigeo>
+      <serv:desc_tipvia>AV.</serv:desc_tipvia>
+      <serv:ddp_nomvia>PRUEBA 123</serv:ddp_nomvia>
+      <!-- Campos ddp_* extra que DEC-P01 ordena ignorar -->
+      <serv:ddp_telefonos>999888777</serv:ddp_telefonos>
+      <serv:ddp_actividad>OTRAS ACTIVIDAD</serv:ddp_actividad>
+    </serv:getDatosPrincipalesResponse>
+  </soapenv:Body>
+</soapenv:Envelope>

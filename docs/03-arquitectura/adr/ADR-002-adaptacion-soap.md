@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Estado | `aprobado · 2026-12-27` |
+| Estado | `aprobado · 2026-12-27 · enmendado 2026-12-29` |
 | Fecha | `2026-12-27` |
 | Dueño | Kevin |
 | Requisitos | `RF-04`, `RF-12`, `RN-04`, `RN-05`, `RN-06`, `RN-16`, `RNF-02`, `RNF-05`, `DEC-P01`, `DEC-P03`, `DEC-P05`, `DEC-P06`, `P-01` |
@@ -34,3 +34,7 @@
 - El dominio y los casos de uso no conocen Camel, SOAP, HTTP ni XML (`P-01`).
 - En pruebas de laboratorio, el padrón real se reemplaza por un mock WireMock (ver `ADR-007`) con escenarios normal (`~1.2s`), inexistente (`NOT_FOUND`), lento (`> 3s`), error HTTP 5xx/SOAP Fault, XML inválido y campo obligatorio ausente (que debe producir `ERROR_PROVEEDOR` sin caché).
 - **Riesgo de compatibilidad:** las versiones se rigen por `ADR-001`; cualquier cambio debe revalidar la compatibilidad allí antes de pasar a Opción B.
+
+## Enmiendas
+
+- **Enmienda `2026-12-29` (aprobada por Kevin):** el escenario normal (`~1.2s`) de WireMock define 3 RUCs válidos (`20000000001`, `20000000007`, `20000000008`) para ejercitar caché múltiple, invalidación selectiva y tráfico paralelo en laboratorio.

@@ -1,58 +1,92 @@
 # ruc-verification-gateway
 
-Base documental para definir un **Gateway de Verificación de Terceros por RUC** en Perú. El proyecto pretende centralizar la consulta a un padrón SOAP/XML, reutilizar respuestas temporales y conservar trazabilidad de las verificaciones mediante eventos y auditoría asíncrona.
+Gateway centralizado para **verificación de terceros por RUC** en Perú: encapsula la consulta a un padrón SOAP/XML, acelera consultas recurrentes con caché Cache-Aside y registra trazabilidad histórica asíncrona, idempotente e inmutable.
 
-> **Estado actual:** constitución, fuente `F-001`, decisiones vigentes, requerimientos, modelo de dominio y [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) **aprobados por Kevin (2026-12-20)**, con decisiones de laboratorio y spec `v1.1` actualizadas y aprobadas el **2026-12-24**. Este repositorio contiene documentación y validación documental; **no contiene todavía la implementación del gateway, OpenAPI ni frontend**. **ADR-001–ADR-007 y [plan 001](docs/04-spec/001-verificacion-terceros/plan.md) están aprobados** (`ADR-001`–`ADR-003`, `ADR-005`–`ADR-006` el `2026-12-27`; `ADR-004`, `ADR-007`, enmiendas a `ADR-001`/`ADR-006` y `plan.md` el `2026-12-28`); [tasks.md](docs/04-spec/001-verificacion-terceros/tasks.md) está listo para iniciar la implementación.
+> **Estado actual (`C-1` cerrada · `2026-12-28`):** constitución (`v5`), fuente `F-001`, requerimientos, modelo de dominio, [SPEC 001](docs/04-spec/001-verificacion-terceros/spec.md) (`v1.1`), `ADR-001`–`ADR-007` y [PLAN 001](docs/04-spec/001-verificacion-terceros/plan.md) están **aprobados**. La Fase 1 (`T-01`–`T-04`: infraestructura Docker Compose + WireMock en `infra/`, esqueleto Maven Java 25, ArchUnit, seguridad JWT/OAuth2 y migración Flyway `V1` en `backend/`) está completa y verificada. Aún no están implementados los endpoints de negocio (`P1`–`P4`, a partir de `T-05`) ni `frontend/`/Keycloak (fuera del MVP inicial).
 
-## Qué es y para qué
+## Stack
 
-El gateway buscará evitar que cada sistema interno consulte directamente el padrón heredado. La documentación delimita cómo se validará un RUC de 11 dígitos, consultar al padrón, usar caché temporal, publicar eventos y mantener un historial idempotente e inmutable.
+| Capa | Tecnología | Referencia |
+| :--- | :--- | :--- |
+| Backend | Java 25 LTS + Spring Boot 4.1.3 (Clean Architecture, módulo Maven único) | [`ADR-001`](docs/03-arquitectura/adr/ADR-001-stack-y-estructura-modular.md) |
+| Adaptación SOAP | Apache Camel 4.22.3 LTS (`getDatosPrincipales`, timeout total `3s`, sin reintentos) | [`ADR-002`](docs/03-arquitectura/adr/ADR-002-adaptacion-soap.md) |
+| Caché temporal | Redis 7.4 (`--requirepass`, Cache-Aside, TTL `60s` configurable) | [`ADR-003`](docs/03-arquitectura/adr/ADR-003-cache-redis.md) |
+| Mensajería y DLT | Spring Kafka + Apache Kafka 3.9 KRaft (`3` particiones + `.dlt`) | [`ADR-004`](docs/03-arquitectura/adr/ADR-004-mensajeria-kafka-y-dlt.md) |
+| Persistencia | PostgreSQL 16 + `JdbcClient` + Flyway 12.4.0 (`registro_auditoria` inmutable) | [`ADR-005`](docs/03-arquitectura/adr/ADR-005-persistencia-postgresql-inmutable.md) |
+| Seguridad | Spring Security OAuth2 Resource Server (`mockJwt()` + perfil `local` `HS256`; Keycloak diferido) | [`ADR-006`](docs/03-arquitectura/adr/ADR-006-seguridad-jwt-oauth2.md) |
+| Pruebas | JUnit 5, Testcontainers 2.x, WireMock 3.x, ArchUnit 1.5, JMeter (`backend/perf/`) | [`ADR-001`](docs/03-arquitectura/adr/ADR-001-stack-y-estructura-modular.md) · [`ADR-007`](docs/03-arquitectura/adr/ADR-007-topologia-homelab-docker.md) |
+| Laboratorio | Topología híbrida: gateway JVM en Windows + Docker Compose en Linux Mint (contingencia en Windows) | [`ADR-007`](docs/03-arquitectura/adr/ADR-007-topologia-homelab-docker.md) |
 
-La fuente de contexto es `F-001`, compuesta por el PDF de la raíz y su transcripción de trabajo en `docs/01-requerimientos/fuentes/contexto-mvp-corte-a.md`. Las futuras specs deben contrastarse con esa fuente y citar sus IDs; no podrán introducir reglas nuevas solo por escribirlas en este repositorio.
+## Estructura
 
-## Qué contiene esta versión
+```text
+ruc-verification-gateway/
+├── backend/              Servicio Spring Boot Java 25 + tests         → ver backend/README.md
+├── infra/                Docker Compose (Redis, PostgreSQL, Kafka KRaft, WireMock)
+│   ├── compose.yaml      4 servicios enlazados exclusivamente a ${INFRA_HOST}
+│   ├── .env.example      Plantilla sin valores reales (P-03)
+│   └── wiremock/         Stubs SOAP (3 RUCs normales + 5 fallos)      → ver infra/wiremock/README.md
+├── docs/                 Constitución, requerimientos, dominio, ADR y specs → ver docs/README.md
+├── scripts/
+│   └── validate-docs.cjs Validador reproducible de documentación y Mermaid
+└── output/               Evidencias locales, datos de red y posibles issues (NO versionado, P-03)
+```
 
-- Constitución, propiedad documental y orden obligatorio de trabajo.
-- Fuente `F-001`, decisiones `DEC-*` y preguntas `DEC-P01`–`DEC-P08` ya resueltas.
-- Reglas de negocio (`RN`), requisitos funcionales y no funcionales (`RF`/`RNF`), casos de uso (`CU`) y actores (`ACT`).
-- Entidades (`ENT`), estados lógicos (`EST`) y matrices de trazabilidad.
-- Diagramas `D-001`–`D-008` en Mermaid dentro de sus documentos dueños.
-- Spec 001 del MVP en `v1.1`, con la aprobación base de Kevin del 2026-12-20 y actualizaciones aprobadas el 2026-12-24.
-- Arquitectura (`ADR-001`–`ADR-007`), `PLAN 001` aprobados (`2026-12-28`) y desglose de tareas `TASKS 001`.
-- Un validador local para referencias, enlaces, matrices, simetría RF↔CU y comprobación estática básica de Mermaid.
+## Levantar el laboratorio
 
-## Cómo usarlo
+Requisitos: **OpenJDK 25 LTS** (`JAVA_HOME` en JDK 25), **Docker / Docker Compose**, **Node.js** (validación documental y firma JWT local).
 
-### 1. Revisar las fuentes aprobadas
+### 1. Configurar y levantar la infraestructura (`infra/`)
 
-Empieza por el [índice de documentación](docs/README.md) y por la [constitución](docs/00-constitucion.md), especialmente su sección 4. Después revisa los requisitos, el dominio y las [decisiones](docs/01-requerimientos/decisiones.md).
+En el host de infraestructura (**Linux Mint** en Opción A activa, o **Windows** en contingencia Opción B):
 
-El orden restante es: implementar en el orden de [`tasks.md`](docs/04-spec/001-verificacion-terceros/tasks.md) respetando cada checkpoint. La numeración de carpetas no permite saltarse las aprobaciones previas.
+```bash
+cd infra
+cp .env.example .env
+# Completar INFRA_HOST (<ip-mint> en Opción A o 127.0.0.1 en Opción B) y contraseñas locales
+docker compose config
+docker compose up -d
+```
 
-### 2. Ejecutar la validación documental
+Al levantar en Linux Mint, comprobar con `ss -lntp` que los puertos (`5432`, `6379`, `9092`, `8081`) escuchan **solo en `${INFRA_HOST}` y nunca en `0.0.0.0`** (`ADR-007`).
 
-Requisito: Node.js; el script se probó con Node.js 26.12.1 y usa solo módulos nativos. Desde la raíz del repositorio:
+### 2. Ejecutar validaciones y pruebas
+
+Desde la raíz del repositorio:
 
 ```powershell
+# Validar referencias, matrices, enlaces, secretos y Mermaid en docs/
 node scripts/validate-docs.cjs
 ```
 
-El resultado se escribe en `output/validacion-documentacion-mermaid.json`. `output/` es local e ignorado por Git. El validador comprueba integridad referencial, enlaces, trazabilidad RN↔RF/CU en ambos sentidos, simetría RF↔CU y delimitadores Mermaid; **no renderiza Mermaid ni sustituye la revisión semántica contra `F-001`**. La aprobación se registra en cada documento.
+Desde `backend/` (ver detalle completo en [backend/README.md](backend/README.md)):
 
-Para ver los diagramas, abre los Markdown con un visor compatible con Mermaid. HTML queda reservado para futuros diagramas de carriles de implementación en `docs/03-arquitectura/`.
+```powershell
+# Pruebas unitarias (*Test) y reglas de arquitectura (ArchUnit) sin Docker
+.\mvnw.cmd test
 
-## Estructura principal
+# Suite completa: unitarias + integración (*IT con Testcontainers y Flyway V1)
+.\mvnw.cmd verify
+```
 
-| Ruta | Contenido |
-| :--- | :--- |
-| `docs/00-constitucion.md` | Principios, fuentes únicas y orden de aprobación |
-| `docs/README.md` | Índice general de la documentación |
-| `docs/01-requerimientos/` | Fuente, decisiones, actores, RN/RF/RNF, casos de uso y matrices |
-| `docs/02-dominio/` | Entidades, estados y sus diagramas |
-| `docs/03-arquitectura/` | Arquitectura y ADR; ADR-001–ADR-007 aprobados |
-| `docs/04-spec/` | Spec 001 `v1.1`, Plan 001 aprobado (`2026-12-28`) y Tasks 001 listo para implementación |
-| `scripts/validate-docs.cjs` | Validador reproducible de la documentación |
+## Comandos principales
+
+| Ubicación | Comando | Qué hace |
+| :--- | :--- | :--- |
+| Raíz | `node scripts/validate-docs.cjs` | Valida integridad documental y escribe reporte en `output/` |
+| `infra/` | `docker compose up -d` / `docker compose down` | Levanta o detiene Redis, PostgreSQL, Kafka KRaft y WireMock |
+| `backend/` | `.\mvnw.cmd test` | Ejecuta `*Test.java` y `CleanArchitectureTest` (rápido, sin Docker) |
+| `backend/` | `.\mvnw.cmd verify` | Ejecuta `*Test.java` + `*IT.java` (requiere Docker Desktop) |
+| `backend/` | `node scripts/sign-local-jwt.mjs --sub <id> --roles CONSUMER` | Genera un JWT `HS256` local usando `JWT_LOCAL_SECRET` |
+
+## Reglas operativas y seguridad
+
+- **Constitución y fuentes únicas ([`docs/00-constitucion.md`](docs/00-constitucion.md)):** ningún código puede violar `P-01`–`P-06`; la fuente funcional es `F-001` y sus decisiones aprobadas (`DEC-*` / `DEC-P01`–`DEC-P08`).
+- **Higiene de secretos y datos locales (`P-03`):** nunca se versionan `.env`, credenciales, claves privadas, IPs reales de red local ni listas de posibles issues; todo material local sensible vive exclusivamente en `output/` (ignorado por `.gitignore`).
+- **Esquema de base de datos (`ADR-005`):** Flyway es el único dueño del esquema (`backend/src/main/resources/db/migration/`); no crear ni alterar tablas a mano en PostgreSQL.
+
+Guías de cada parte: [backend/README.md](backend/README.md) · [infra/wiremock/README.md](infra/wiremock/README.md) · [docs/README.md](docs/README.md)
 
 ## Siguiente paso
 
-`DEC-P01`–`DEC-P08`, la constitución, los documentos base, **ADR-001–ADR-007**, la [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) (`v1.1`) y el [plan 001](docs/04-spec/001-verificacion-terceros/plan.md) (`2026-12-28`) quedaron aprobados. El siguiente paso es ejecutar [`tasks.md`](docs/04-spec/001-verificacion-terceros/tasks.md) desde `T-01` respetando cada checkpoint (Keycloak y `frontend/` quedan diferidos fuera de este MVP).
+`C-1` (`T-01`–`T-04`) está cerrada. El siguiente paso es iniciar la **Fase 2 · `P1` (`T-05`–`T-11`)** siguiendo [`docs/04-spec/001-verificacion-terceros/tasks.md`](docs/04-spec/001-verificacion-terceros/tasks.md): modelo de dominio, `VerificarContribuyenteService`, adaptadores Camel SOAP / Redis / Spring Kafka, controlador `GET /api/v1/taxpayers/{ruc}` y spike temprano JMeter de `RNF-01` (`media < 50 ms`, reportando `p95`/`p99`).

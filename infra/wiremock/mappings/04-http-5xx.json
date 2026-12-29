@@ -1,0 +1,15 @@
+{
+  "name": "HTTP 500 + SOAP Fault (RUC 20000000004) -> ERROR_PROVEEDOR",
+  "request": {
+    "method": "POST",
+    "bodyPatterns": [
+      { "contains": "getDatosPrincipales" },
+      { "contains": "20000000004" }
+    ]
+  },
+  "response": {
+    "status": 500,
+    "headers": { "Content-Type": "text/xml;charset=UTF-8" },
+    "bodyFileName": "http-5xx-fault.xml"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "not-found, respuesta vacia (RUC 20000000002)",
+  "request": {
+    "method": "POST",
+    "bodyPatterns": [
+      { "contains": "getDatosPrincipales" },
+      { "contains": "20000000002" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "text/xml;charset=UTF-8" },
+    "bodyFileName": "not-found-response.xml"
+  }
+}

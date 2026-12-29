@@ -1,0 +1,9 @@
+# Perfil local HS256 (ADR-006). El secreto solo se inyecta por entorno; no hay valor por defecto.
+# shortcut: sin Keycloak ni rotación de claves en laboratorio, activar ISSUER_URI real al desplegar Keycloak (DEC-001)
+server:
+  address: 127.0.0.1
+
+app:
+  security:
+    jwt:
+      local-secret: ${JWT_LOCAL_SECRET}

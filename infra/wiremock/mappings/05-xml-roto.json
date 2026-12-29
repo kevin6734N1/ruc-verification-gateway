@@ -1,0 +1,15 @@
+{
+  "name": "XML roto/mal formado (RUC 20000000005) -> ERROR_PROVEEDOR",
+  "request": {
+    "method": "POST",
+    "bodyPatterns": [
+      { "contains": "getDatosPrincipales" },
+      { "contains": "20000000005" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "text/xml;charset=UTF-8" },
+    "bodyFileName": "xml-roto-response.xml"
+  }
+}

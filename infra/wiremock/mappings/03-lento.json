@@ -1,0 +1,16 @@
+{
+  "name": "lento >3s (RUC 20000000003) -> TIMEOUT",
+  "request": {
+    "method": "POST",
+    "bodyPatterns": [
+      { "contains": "getDatosPrincipales" },
+      { "contains": "20000000003" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "fixedDelayMilliseconds": 5000,
+    "headers": { "Content-Type": "text/xml;charset=UTF-8" },
+    "bodyFileName": "lento-response.xml"
+  }
+}

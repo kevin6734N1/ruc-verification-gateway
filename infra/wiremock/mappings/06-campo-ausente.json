@@ -1,0 +1,15 @@
+{
+  "name": "campo obligatorio ausente ddp_ubigeo (RUC 20000000006) -> ERROR_PROVEEDOR",
+  "request": {
+    "method": "POST",
+    "bodyPatterns": [
+      { "contains": "getDatosPrincipales" },
+      { "contains": "20000000006" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "text/xml;charset=UTF-8" },
+    "bodyFileName": "campo-ausente-response.xml"
+  }
+}
