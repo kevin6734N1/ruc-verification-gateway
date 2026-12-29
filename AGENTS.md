@@ -21,6 +21,7 @@ Contrato operativo de los agentes que trabajan en este repositorio.
 - **No inventes:** trabaja estrictamente sobre APIs, librerías, clases, contratos y fuentes reales del proyecto. Si tienes dudas, pregunta en vez de adivinar.
 - **No recortes lo vital:** mantén manejo robusto de excepciones, validación en fronteras de confianza y seguridad.
 - **Verificación práctica:** asegura que lo modificado compile, no rompa código circundante y pase sus tests cuando aplique.
+- **Ramas de trabajo:** una rama corta por spec/delta/feature (`git switch -c <tipo>/<id>`), con merge a `main` al cerrar cada task y rama borrada.
 
 ---
 
