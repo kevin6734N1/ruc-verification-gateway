@@ -2,7 +2,7 @@
 
 Estado: `aprobado · 2026-12-28`.
 
-Todos los ADR de arquitectura (`ADR-001`–`ADR-007`) están **aprobados**; el siguiente paso obligatorio es aprobar `plan.md` antes de pasar a `tasks.md` e implementación (`docs/00-constitucion.md` §4):
+Todos los ADR de arquitectura (`ADR-001`–`ADR-007`) y `plan.md` están **aprobados** (`2026-12-28`); el siguiente paso obligatorio es ejecutar `tasks.md` en orden (`docs/00-constitucion.md` §4):
 
 - [ADR-001 · Stack base y estructura de carpetas](adr/ADR-001-stack-y-estructura-modular.md) — `aprobado · 2026-12-27 · enmendado 2026-12-28`
 - [ADR-002 · Adaptación SOAP/XML (`getDatosPrincipales`)](adr/ADR-002-adaptacion-soap.md) — `aprobado · 2026-12-27 · sin reintentos SOAP`

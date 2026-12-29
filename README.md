@@ -2,7 +2,7 @@
 
 Base documental para definir un **Gateway de Verificación de Terceros por RUC** en Perú. El proyecto pretende centralizar la consulta a un padrón SOAP/XML, reutilizar respuestas temporales y conservar trazabilidad de las verificaciones mediante eventos y auditoría asíncrona.
 
-> **Estado actual:** constitución, fuente `F-001`, decisiones vigentes, requerimientos, modelo de dominio y [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) **aprobados por Kevin (2026-12-20)**, con decisiones de laboratorio y spec `v1.1` actualizadas y aprobadas el **2026-12-24**. Este repositorio contiene documentación y validación documental; **no contiene todavía la implementación del gateway, OpenAPI ni frontend**. **ADR-001–ADR-007 están aprobados** (`ADR-001`–`ADR-003`, `ADR-005`–`ADR-006` el `2026-12-27`; `ADR-004`, `ADR-007` y enmiendas a `ADR-001`/`ADR-006` el `2026-12-28`); el plan permanece en borrador.
+> **Estado actual:** constitución, fuente `F-001`, decisiones vigentes, requerimientos, modelo de dominio y [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) **aprobados por Kevin (2026-12-20)**, con decisiones de laboratorio y spec `v1.1` actualizadas y aprobadas el **2026-12-24**. Este repositorio contiene documentación y validación documental; **no contiene todavía la implementación del gateway, OpenAPI ni frontend**. **ADR-001–ADR-007 y [plan 001](docs/04-spec/001-verificacion-terceros/plan.md) están aprobados** (`ADR-001`–`ADR-003`, `ADR-005`–`ADR-006` el `2026-12-27`; `ADR-004`, `ADR-007`, enmiendas a `ADR-001`/`ADR-006` y `plan.md` el `2026-12-28`); [tasks.md](docs/04-spec/001-verificacion-terceros/tasks.md) está listo para iniciar la implementación.
 
 ## Qué es y para qué
 
@@ -18,6 +18,7 @@ La fuente de contexto es `F-001`, compuesta por el PDF de la raíz y su transcri
 - Entidades (`ENT`), estados lógicos (`EST`) y matrices de trazabilidad.
 - Diagramas `D-001`–`D-008` en Mermaid dentro de sus documentos dueños.
 - Spec 001 del MVP en `v1.1`, con la aprobación base de Kevin del 2026-12-20 y actualizaciones aprobadas el 2026-12-24.
+- Arquitectura (`ADR-001`–`ADR-007`), `PLAN 001` aprobados (`2026-12-28`) y desglose de tareas `TASKS 001`.
 - Un validador local para referencias, enlaces, matrices, simetría RF↔CU y comprobación estática básica de Mermaid.
 
 ## Cómo usarlo
@@ -26,7 +27,7 @@ La fuente de contexto es `F-001`, compuesta por el PDF de la raíz y su transcri
 
 Empieza por el [índice de documentación](docs/README.md) y por la [constitución](docs/00-constitucion.md), especialmente su sección 4. Después revisa los requisitos, el dominio y las [decisiones](docs/01-requerimientos/decisiones.md).
 
-El orden restante es: aprobar el plan → descomponer tareas → implementar. La numeración de carpetas no permite saltarse esas aprobaciones.
+El orden restante es: implementar en el orden de [`tasks.md`](docs/04-spec/001-verificacion-terceros/tasks.md) respetando cada checkpoint. La numeración de carpetas no permite saltarse las aprobaciones previas.
 
 ### 2. Ejecutar la validación documental
 
@@ -49,9 +50,9 @@ Para ver los diagramas, abre los Markdown con un visor compatible con Mermaid. H
 | `docs/01-requerimientos/` | Fuente, decisiones, actores, RN/RF/RNF, casos de uso y matrices |
 | `docs/02-dominio/` | Entidades, estados y sus diagramas |
 | `docs/03-arquitectura/` | Arquitectura y ADR; ADR-001–ADR-007 aprobados |
-| `docs/04-spec/` | Spec 001 `v1.1`; aprobación base de Kevin del 2026-12-20 y actualización del 2026-12-24 |
+| `docs/04-spec/` | Spec 001 `v1.1`, Plan 001 aprobado (`2026-12-28`) y Tasks 001 listo para implementación |
 | `scripts/validate-docs.cjs` | Validador reproducible de la documentación |
 
 ## Siguiente paso
 
-`DEC-P01`–`DEC-P08`, la constitución, los documentos base y **ADR-001–ADR-007** quedaron aprobados; la [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) está en `v1.1` (`2026-12-24`). El siguiente paso es revisar y aprobar [`plan.md`](docs/04-spec/001-verificacion-terceros/plan.md) —cuyo borrador cierra en §5 los puntos diferidos de `ADR-005`— y después descomponer las tareas (Keycloak queda diferido a una fase posterior sobre Linux Mint con Docker Engine).
+`DEC-P01`–`DEC-P08`, la constitución, los documentos base, **ADR-001–ADR-007**, la [spec 001](docs/04-spec/001-verificacion-terceros/spec.md) (`v1.1`) y el [plan 001](docs/04-spec/001-verificacion-terceros/plan.md) (`2026-12-28`) quedaron aprobados. El siguiente paso es ejecutar [`tasks.md`](docs/04-spec/001-verificacion-terceros/tasks.md) desde `T-01` respetando cada checkpoint (Keycloak y `frontend/` quedan diferidos fuera de este MVP).

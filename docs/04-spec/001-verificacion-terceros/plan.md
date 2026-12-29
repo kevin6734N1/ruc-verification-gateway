@@ -1,7 +1,7 @@
 # PLAN — `001` · Verificación de terceros · cómo se construye
 
-> **Qué es:** el CÓMO técnico de [SPEC 001](spec.md) (`v1.1`). Se redacta contra el estado real del repositorio (`cf0cb55`), donde aún no existe código fuente de aplicación.
-> **Gobernanza y actualización:** este plan es un **borrador** alineado con la constitución, las fuentes aprobadas y los **ADR-001–ADR-007 aprobados**. Si este plan difiere de esas fuentes o de los ADR aplicables, manda la fuente correspondiente. No se descompondrá `tasks.md` ni se implementará hasta aprobar este plan.
+> **Qué es:** el CÓMO técnico de [SPEC 001](spec.md) (`v1.1`). Se redacta contra el estado real del repositorio (`e01f69c`), donde aún no existe código fuente de aplicación.
+> **Gobernanza y actualización:** plan **aprobado** por Kevin el `2026-12-28`, alineado con la constitución, las fuentes aprobadas y los **ADR-001–ADR-007 aprobados**. Si este plan difiere de esas fuentes o de los ADR aplicables, manda la fuente correspondiente. Habilita el desglose en [TASKS 001](tasks.md) y su implementación ordenada.
 
 ## 1. Resumen
 
@@ -9,15 +9,16 @@
 | :--- | :--- |
 | Feature | `001 · Verificación de terceros` |
 | Spec de referencia | [`docs/04-spec/001-verificacion-terceros/spec.md`](spec.md) · `v1.1` · `b4604e5` |
-| Estado | `borrador · ADR-001–ADR-007 aprobados; aprobación del plan pendiente` |
+| Estado | `aprobado · 2026-12-28` |
+| Aprobación | Kevin · 2026-12-28 |
 | Dueño técnico | Kevin |
-| Rama / HEAD de partida | `main · cf0cb55` — si no coincide al arrancar implementación, se detiene |
+| Rama / HEAD de partida | `main · e01f69c` — si al arrancar implementación ya existe código no contemplado en `backend/` o `infra/`, se detiene |
 
 Se construirá un servicio backend único (`backend/`) con **Arquitectura Limpia (Clean Architecture)**, caché Cache-Aside, adaptación SOAP/XML → JSON con **Apache Camel**, publicación síncrona previa al retorno HTTP de eventos de verificación y consumo asíncrono idempotente con reintentos de persistencia y DLT (`DEC-P07`) hacia un historial inmutable (`R-01`–`R-19`). Se descartan explícitamente del MVP: **`frontend/`** (y pruebas E2E con Playwright), Keycloak (`DEC-001`), Outbox transaccional (`DEC-P08`), filtros u ordenaciones dinámicas en auditorías (`DEC-P05`), borrado automático del historial (`RN-12`) y métricas/SLOs de producción. `RNF-01` sí es un criterio local del MVP y queda pendiente de medición con JMeter (§7).
 
 ## 2. Contraste con el código actual
 
-Estado verificado en `main · cf0cb55`: el repositorio solo contiene documentación (`docs/`), el PDF fuente `F-001` y el validador documental (`scripts/validate-docs.cjs`). No existen `pom.xml`, `build.gradle`, `src/`, migraciones, `Dockerfile` ni `compose.yaml`. Entorno registrado en `ADR-001`/`ADR-007`: OpenJDK `25.0.5.1 LTS` (Temurin), Apache Maven `3.9.16`, Node `v26.12.1` y Docker Desktop en Windows; infraestructura en Linux Mint con Docker `29.1.3` y Compose `2.40.3`.
+Estado verificado en `main · e01f69c`: el repositorio solo contiene documentación (`docs/`), el PDF fuente `F-001` y el validador documental (`scripts/validate-docs.cjs`). No existen `pom.xml`, `build.gradle`, `src/`, migraciones, `Dockerfile` ni `compose.yaml`. Entorno registrado en `ADR-001`/`ADR-007`: OpenJDK `25.0.5.1 LTS` (Temurin), Apache Maven `3.9.16`, Node `v26.12.1` y Docker Desktop en Windows; infraestructura en Linux Mint con Docker `29.1.3` y Compose `2.40.3`.
 
 | Requisito | Qué exige la spec (cita) | Qué hace hoy el código | Veredicto |
 | :--- | :--- | :--- | :--- |
@@ -108,7 +109,7 @@ El paquete raíz es **`dev.kevin.ruc`** (ruta `dev/kevin/ruc`; en las tablas se 
 
 * **Caída de PostgreSQL:** `CU-03` y `CU-04` responden `503 ProblemDetail` con detalle genérico, sin exponer SQL ni datos de conexión. Esto no cambia `CU-01`, que no espera la persistencia histórica; en `CU-05` se aplican los reintentos y el DLT de `ADR-004`/`ADR-005`.
 * **Orden exacto de `latenciaMs` (`DEC-P04`):** inicia justo tras superar auth y validación de RUC en `CU-01`; termina justo cuando resultado y `EventoVerificacion` están construidos, **antes** de `eventPublisherPort.publish(...)`. `RNF-01` (`< 50 ms` local en `HIT_CACHE`) se mide aparte como tiempo HTTP total de extremo a extremo.
-* **Orden estable en `GET /api/v1/audits` (`ADR-005`):** no expone parámetros de orden ni filtros (`DEC-P05`). Usa `ORDER BY persistido_en DESC, event_id DESC` para mantener páginas estables.
+* **Orden determinista en `GET /api/v1/audits` (`ADR-005`):** no expone parámetros de orden ni filtros (`DEC-P05`). Usa `ORDER BY persistido_en DESC, event_id DESC` (asumiendo el riesgo conocido de desplazamiento con `OFFSET` ante inserciones concurrentes aceptado en `ADR-005`).
 * **Campos de cada elemento de `items` en `CU-03`:** `{ eventId, ruc, consultadoPor, consultadoEn, estadoOperacion, origen, latenciaMs, persistidoEn }` (sin exponer XML crudo).
 
 ### Adaptación SOAP mock (`DEC-P01`, `R-03`, `R-06`, `R-19`)
@@ -203,7 +204,8 @@ Migración inicial `V1` con Flyway (`12.4.0` vía `spring-boot-starter-flyway` +
   * `shortcut: /api/v1/stats agrega toda la tabla en tiempo real, escalar a tabla resumen/materializada cuando el volumen de auditoría degrade latencia (DEC-P04, DEC-P05)`
   * `shortcut: sin Keycloak ni rotación de claves en laboratorio, activar ISSUER_URI real al desplegar Keycloak (DEC-001)`
 
-## 8. Puntos diferidos de `ADR-005`
+## 8. Puntos diferidos de `ADR-005` y aprobación
 
-No quedan preguntas técnicas abiertas de `ADR-005`/`ENT-004` en este borrador: los contratos cerrados están en §5 (endpoints, mensajería y esquema físico).
-La descomposición de `tasks.md` sigue bloqueada hasta que Kevin apruebe el plan; este cierre no equivale a esa aprobación.
+No quedan preguntas técnicas abiertas de `ADR-005`/`ENT-004`: los contratos cerrados viven en §5 (endpoints, mensajería y esquema físico).
+
+**Plan aprobado formalmente por Kevin el `2026-12-28`.** El desglose ejecutable de tareas y checkpoints vive en [TASKS 001](tasks.md).
