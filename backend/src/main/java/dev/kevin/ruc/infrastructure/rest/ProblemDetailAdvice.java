@@ -1,6 +1,7 @@
 package dev.kevin.ruc.infrastructure.rest;
 
 import dev.kevin.ruc.application.port.out.DependencyUnavailableException;
+import dev.kevin.ruc.domain.model.RucInvalidoException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -18,6 +19,19 @@ public class ProblemDetailAdvice {
             HttpStatus.SERVICE_UNAVAILABLE,
             "A required dependency is unavailable");
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+            .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+            .body(problem);
+    }
+
+    @ExceptionHandler(RucInvalidoException.class)
+    public ResponseEntity<ProblemDetail> handleRucInvalido() {
+        // H-3 (atacante-producto): solo el rechazo de formato del RUC es 400 (R-01/DEC-P06),
+        // con detail genérico y sin eco del input (P-03). cualquier otro IllegalArgumentException
+        // (p. ej. URI.create con SOAP_BASE_URL mal configurada, o una regla de dominio rota)
+        // cae al handler genérico Exception->500 de C-1, que se conserva intacto.
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.BAD_REQUEST, "The RUC must contain exactly 11 digits");
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
             .contentType(MediaType.APPLICATION_PROBLEM_JSON)
             .body(problem);
     }

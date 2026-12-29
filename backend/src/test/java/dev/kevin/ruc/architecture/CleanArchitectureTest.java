@@ -3,7 +3,11 @@ package dev.kevin.ruc.architecture;
 import com.tngtech.archunit.core.importer.ImportOption.DoNotIncludeTests;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.lang.ArchRule;
+import dev.kevin.ruc.application.port.out.PadronPort;
+
+import java.util.Set;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
@@ -28,6 +32,7 @@ public class CleanArchitectureTest {
     private static final String DOMAIN = "dev.kevin.ruc.domain..";
     private static final String APPLICATION = "dev.kevin.ruc.application..";
     private static final String INFRASTRUCTURE = "dev.kevin.ruc.infrastructure..";
+    private static final String SOAP = "dev.kevin.ruc.infrastructure.soap..";
 
     /** Frameworks/transporte/persistencia/mensajería prohibidos fuera de `infrastructure`. */
     private static final String[] FRAMEWORKS = {
@@ -69,6 +74,40 @@ public class CleanArchitectureTest {
             .that().resideInAPackage(APPLICATION)
             .should().dependOnClassesThat().resideInAnyPackage(FRAMEWORKS)
             .because("P-01: application solo depende de domain y JDK (ADR-001)"));
+
+    // T-07 / INV-08 / R-18 / R-19 (ADR-002, plan §4): solo infrastructure/soap conoce al padrón.
+    // (a) Toda implementación de PadronPort vive en infrastructure/soap. Deliberadamente SIN
+    // allowEmptyShould: la regla también exige que el adaptador exista (roja mientras no exista).
+    @ArchTest
+    static final ArchRule solo_soap_implementa_padron_port = classes()
+        .that().implement(PadronPort.class)
+        .should().resideInAPackage(SOAP)
+        .because("INV-08/R-18/R-19 (ADR-002, T-07): solo infrastructure/soap adapta al padrón");
+
+    // (b) Camel, el cliente HTTP del JDK y el parseo XML solo se usan dentro de infrastructure/soap
+    // (cierra el hueco de la regla de domain, que permite "java.." incluido java.net.http).
+    // H-2 (ETAPA=A): se amplía con org.springframework.web.client.. (p. ej. RestClient fuera de soap).
+    @ArchTest
+    static final ArchRule camel_http_y_xml_solo_en_soap = noClasses()
+        .that().resideOutsideOfPackage(SOAP)
+        .should().dependOnClassesThat().resideInAnyPackage(
+            "org.apache.camel..", "java.net.http..", "javax.xml..", "jakarta.xml..",
+            "org.w3c.dom..", "org.xml.sax..", "org.springframework.web.client..")
+        .because("INV-08/R-19 (ADR-002, plan §4): la adaptación SOAP/XML y el HTTP al padrón solo viven en infrastructure/soap");
+
+    // (c) H-2 (ETAPA=A): las APIs clásicas de HTTP del JDK tampoco se usan fuera de soap.
+    // resideInAnyPackage solo matchea paquetes; estas tres clases van como predicado explícito
+    // sobre el nombre fully-qualified de la clase dependida.
+    private static final Set<String> CLIENTES_HTTP_JDK_CLASICOS = Set.of(
+        "java.net.URL", "java.net.HttpURLConnection", "java.net.Socket");
+
+    @ArchTest
+    static final ArchRule clientes_http_jdk_clasicos_solo_en_soap = noClasses()
+        .that().resideOutsideOfPackage(SOAP)
+        .should().dependOnClassesThat(DescribedPredicate.describe(
+            "java.net.URL / java.net.HttpURLConnection / java.net.Socket",
+            clazz -> CLIENTES_HTTP_JDK_CLASICOS.contains(clazz.getName())))
+        .because("INV-08/R-19 (ADR-002, plan §4, H-2 ETAPA=A): el HTTP al padrón solo se hace dentro de infrastructure/soap");
 
     /**
      * Permite que la regla se evalúe sin clases en el anillo durante la fase de esqueleto.
