@@ -1,8 +1,11 @@
 package dev.kevin.ruc.integration;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
+import dev.kevin.ruc.application.service.ProcesarEventoAuditoriaService;
 import dev.kevin.ruc.support.E2ESupport;
 import dev.kevin.ruc.support.E2ETestApplication;
+import dev.kevin.ruc.support.P1WithoutPersistenceTestConfiguration;
+import org.springframework.context.annotation.Import;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.AdminClientConfig;
 import org.apache.kafka.clients.admin.TopicDescription;
@@ -18,6 +21,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.kafka.config.KafkaListenerEndpointRegistry;
+import org.springframework.kafka.listener.MessageListenerContainer;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -38,6 +43,7 @@ import java.util.concurrent.TimeUnit;
 import static dev.kevin.ruc.support.SecurityIntegrationHarness.localSecret;
 import static dev.kevin.ruc.support.SecurityIntegrationHarness.mockJwt;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -57,10 +63,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * ({@code $.estadoOperacion}), verificado con un probe de serialización antes de congelar
  * estas aserciones.</p>
  */
+@Import(P1WithoutPersistenceTestConfiguration.class)
 @SpringBootTest(classes = E2ETestApplication.class, properties = {
     "spring.autoconfigure.exclude=org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration,org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration",
     "spring.flyway.enabled=false",
-    "spring.kafka.admin.fail-fast=false"
+    "spring.kafka.admin.fail-fast=false",
+    "app.kafka.listener-auto-startup=false"
 })
 @ActiveProfiles("local")
 @Testcontainers
@@ -87,6 +95,9 @@ class VerificacionE2EIT {
 
     @Autowired
     WebApplicationContext context;
+
+    @Autowired(required = false)
+    KafkaListenerEndpointRegistry listenerRegistry;
 
     MockMvc mockMvc;
 
@@ -341,6 +352,35 @@ class VerificacionE2EIT {
             .andExpect(jsonPath("$.paths['" + path + "'].get.responses['502']").exists())
             .andExpect(jsonPath("$.paths['" + path + "'].get.responses['504']").exists())
             .andExpect(jsonPath("$.paths['" + path + "'].get.responses['503']").exists());
+    }
+
+    @Test
+    @Tag("R-08")
+    void R_08_saveAuditoriaEnContextoP1SinPersistenciaNoLanzaNPE() {
+        ProcesarEventoAuditoriaService service = context.getBean(
+            ProcesarEventoAuditoriaService.class);
+        Map<String, Object> evento = Map.of(
+            "eventId", "123e4567-e89b-42d3-a456-556642440016",
+            "ruc", "20000000001",
+            "consultadoPor", "consumidor-1",
+            "consultadoEn", "2026-01-01T00:00:00Z",
+            "estadoOperacion", "OK",
+            "origen", "HIT_CACHE",
+            "latenciaMs", 12,
+            "emitidoEn", "2026-01-01T00:00:01Z");
+
+        assertThatCode(() -> service.procesar(evento))
+            .as("El puerto P1 no-op debe aceptar save sin JDBC real")
+            .doesNotThrowAnyException();
+    }
+
+    @Test
+    @Tag("R-08")
+    void R_08_listenerAuditoriaDesactivadoEnContextoP1SinPersistencia() {
+        assertThat(listenerRegistry).isNotNull();
+        MessageListenerContainer container = listenerRegistry.getListenerContainer("auditEventListener");
+        assertThat(container).isNotNull();
+        assertThat(container.isRunning()).isFalse();
     }
 
     @Test

@@ -3,6 +3,8 @@ package dev.kevin.ruc.integration;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import dev.kevin.ruc.support.E2ESupport;
 import dev.kevin.ruc.support.E2ETestApplication;
+import dev.kevin.ruc.support.P1WithoutPersistenceTestConfiguration;
+import org.springframework.context.annotation.Import;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -40,11 +42,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * estadoOperacion, con la caché válida CONSERVADA, y el reintento del mismo RUC sigue 503
  * pero por el camino HIT_CACHE (request journal de WireMock congelado).
  */
+@Import(P1WithoutPersistenceTestConfiguration.class)
 @SpringBootTest(classes = E2ETestApplication.class, properties = {
     "spring.autoconfigure.exclude=org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration,org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration",
     "spring.flyway.enabled=false",
     "spring.kafka.admin.fail-fast=false",
-    "spring.kafka.admin.operation-timeout=5s"
+    "spring.kafka.admin.operation-timeout=5s",
+    "app.kafka.listener-auto-startup=false"
 })
 @ActiveProfiles("local")
 @Testcontainers

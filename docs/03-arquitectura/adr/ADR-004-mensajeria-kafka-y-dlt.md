@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Estado | `aprobado · 2026-12-28` |
+| Estado | `aprobado · 2026-12-28 · enmendado 2026-12-30` |
 | Fecha | `2026-12-28` |
 | Dueño | Kevin |
 | Requisitos | `RF-06`, `RF-07`, `RF-08`, `RN-07`, `RN-08`, `RN-09`, `RNF-01`, `RNF-04`, `DEC-P04`, `DEC-P06`, `DEC-P07`, `DEC-P08`, `ENT-004`, `ENT-007`, `EST-02` |
@@ -18,7 +18,7 @@ Cada verificación aceptada para respuesta debe publicar un evento con `eventId`
 1. **Broker:** Apache Kafka en modo **KRaft** (sin ZooKeeper), una sola instancia para laboratorio, con conexión mediante `KAFKA_BOOTSTRAP_SERVERS` (`ADR-007`).
 2. **Tópicos:**
    - Principal: `ruc.verification.events` (`KAFKA_TOPIC_EVENTS`), con **3 particiones para laboratorio** y clave de mensaje `eventId`; Kafka reparte por hash de ese identificador y no garantiza orden por RUC.
-   - DLT: `ruc.verification.events.dlt` (`KAFKA_TOPIC_DLT`), que conserva `mensajeOriginal`, `motivoError` y `recibidoEn` (`ENT-007`).
+   - DLT: `ruc.verification.events.dlt` (`KAFKA_TOPIC_DLT`), que conserva el payload original en el `value` del registro (`mensajeOriginal` lógico de `ENT-007`) y las cabeceras propias `motivoError` y `recibidoEn`.
 3. **Productor (`CU-01`):**
    - `acks=all`, `enable.idempotence=true`, `linger.ms=0` (reduce latencia en el camino caliente de `RNF-01`).
    - Timeouts iniciales de laboratorio: `max.block.ms=5000`, `request.timeout.ms=2000`, `delivery.timeout.ms=5000` y espera aplicativa del `Future` mediante `KAFKA_SEND_TIMEOUT_MS=5500`. Son cotas distintas: bloqueo previo de `send()`, respuesta por petición, entrega completa y espera del llamador; no forman una única cota HTTP total.
@@ -48,3 +48,12 @@ Cada verificación aceptada para respuesta debe publicar un evento con `eventId`
 ## Aprobación
 
 Las decisiones técnicas fueron confirmadas por Kevin el `2026-12-27`. **ADR aprobado formalmente por Kevin el `2026-12-28`.**
+
+## Enmiendas
+
+- **Enmienda `2026-12-30` · fallo de recuperación en DLT, tombstones, `recibidoEn` y cabeceras (decisiones de Kevin tras el ataque de `C-3`; evidencia en `output/c3-p2/`):**
+  1. **Fallo de recuperación en DLT → parar y preservar offset.** Si la recuperación hacia `.dlt` falla después de agotar los reintentos (`DEC-P07`), el recoverer se envuelve en un `ConsumerAwareRecordRecoverer` propio que, ante **cualquier `RuntimeException` del delegado** (fallo de publicación o de construcción de cabeceras), **detiene el container del listener de forma anormal** (`stopAbnormally` asíncrono en otro hilo + espera acotada con `ListenerUtils.stoppableSleep`, la misma secuencia de `CommonContainerStoppingErrorHandler` pero disparada únicamente en fallo de recuperación, nunca durante el backoff normal): el offset queda **sin confirmar**, no hay ciclo infinito de recuperación ni amplificación de carga en PostgreSQL, y el mensaje se reentrega al rearrancar el listener. Los errores que **sí** logran publicarse en el DLT (contrato inválido o persistencia agotada) **no** detienen el container. **En el MVP el rearranque es controlado por operación; no hay auto-rearranque, Actuator ni health check.**
+  2. **Tombstone (valor `null`):** se clasifica como error de contrato **no reintentable** (`EventoAuditoriaInvalidoException`) y va directo a `.dlt` en el intento 1, sin consumir la ventana de 4 intentos.
+  3. **`recibidoEn` es el instante de entrada al DLT**, sellado en el `DeadLetterPublishingRecoverer` con `ClockPort.now()`; **no** es la primera recepción del listener (puede diferir en hasta la ventana de reintentos `1s`/`2s`/`4s`).
+  4. **Cabeceras del DLT:** se excluyen las cabeceras estándar de excepción de Spring Kafka (`kafka_dlt-exception-message`, `kafka_dlt-exception-stacktrace`, `kafka_dlt-exception-fqcn` y su causa), que pueden contener SQL y datos de conexión (`P-03`); se conservan los metadatos originales de Kafka y las cabeceras propias `motivoError` y `recibidoEn`. `motivoError` lleva **mensaje propio solo para `EventoAuditoriaInvalidoException`**; en cualquier otro caso —incluidos JSON inválidos de Jackson y fallos técnicos— lleva el `simpleName` de la causa. **Límite declarado:** las trazas técnicas siguen registrándose en el **log local del gateway** (comportamiento estándar del container y del recoverer); sanitizar los logs queda como issue pendiente y no se reimplementa el recoverer en el MVP.
+  5. **`mensajeOriginal` viaja una sola vez (decisión de Kevin de `2026-12-30` tras el hallazgo MEDIA de poison pill por tamaño):** el payload original se conserva en el **`value` del registro DLT** y **no se duplica en una cabecera**. Así un mensaje que cabe solo en Kafka no deja de caber por duplicarlo en `value` + cabecera; los límites físicos del broker no cambian. `motivoError` y `recibidoEn` permanecen como cabeceras propias (`ENT-007`). **Techo operativo:** el productor DLT conserva `max.request.size` por defecto (~1 MB); por encima, la recuperación falla, el container se detiene y el offset se preserva, sin pérdida ni corrupción, hasta intervención manual. **Ruta latente:** si el deserializador del valor lanzara `DeserializationException`, el DLT podría llevar `value=null` y los bytes en `springDeserializerExceptionValue`; hoy es inalcanzable con `ByteArrayDeserializer` y los tombstones se rechazan antes en el listener, pero queda registrado como issue.

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| Estado | `aprobado · 2026-12-28 · enmendado 2026-12-28` |
+| Estado | `aprobado · 2026-12-28 · enmendado 2026-12-28 y 2026-12-30` |
 | Fecha | `2026-12-28` |
 | Dueño | Kevin |
 | Requisitos | `DEC-001`, `DEC-002`, `DEC-P05`, `RNF-01`, `RNF-02`, `RNF-04`, `P-03` |
@@ -42,7 +42,7 @@ Secretos e `INFRA_HOST` van solo en `.env` (ignorado); solo `infra/.env.example`
 | Gateway (`backend/`) | `8080` (Windows) | `SERVER_PORT=8080`, `JWT_ROLES_CLAIM=roles`, `JWT_LOCAL_SECRET=<en-env>` *(solo `local`, `>= 32` bytes)* | Camel SOAP (`ADR-002`) + Spring Kafka (`ADR-004`); perfil `local` `HS256` incompatible con `ISSUER_URI` real (`ADR-006`) |
 | Redis | `${INFRA_HOST}:6379` | `REDIS_HOST=<ip-mint>`, `REDIS_PORT=6379`, `REDIS_PASSWORD=<en-env>`, `CACHE_TTL_SECONDS=60` | `--requirepass` obligatorio (`ADR-003`) |
 | PostgreSQL | `${INFRA_HOST}:5432` | `DB_URL=jdbc:postgresql://<ip-mint>:5432/ruc_gateway`, `DB_USER=<en-env>`, `DB_PASSWORD=<en-env>` | Volumen propio; esquema `V1` con Flyway (`ADR-005`) |
-| Kafka (KRaft) | `${INFRA_HOST}:9092` / `29092` interno | `KAFKA_BOOTSTRAP_SERVERS=<ip-mint>:9092`, `KAFKA_TOPIC_EVENTS=ruc.verification.events`, `KAFKA_TOPIC_DLT=ruc.verification.events.dlt`, `KAFKA_SEND_TIMEOUT_MS=5500` | `KAFKA_LISTENERS` con host vacío (`:puerto`), `KAFKA_ADVERTISED_LISTENERS` en `${INFRA_HOST}`; timeouts/acks en `ADR-004` |
+| Kafka (KRaft) | `${INFRA_HOST}:9092` / `29092` interno | `KAFKA_BOOTSTRAP_SERVERS=<ip-mint>:9092`, `KAFKA_TOPIC_EVENTS=ruc.verification.events`, `KAFKA_TOPIC_DLT=ruc.verification.events.dlt`, `KAFKA_SEND_TIMEOUT_MS=5500`, `KAFKA_GROUP_ID=ruc-verification-audit`, `KAFKA_LISTENER_AUTO_STARTUP=true` | `KAFKA_LISTENERS` con host vacío (`:puerto`), `KAFKA_ADVERTISED_LISTENERS` en `${INFRA_HOST}`; timeouts/acks en `ADR-004` |
 | WireMock | `${INFRA_HOST}:8081` | `SOAP_BASE_URL=http://<ip-mint>:8081`, `SOAP_TIMEOUT_MS=3000` | Stubs `getDatosPrincipales` (`ADR-002`) |
 | Keycloak *(diferido)* | `${INFRA_HOST}:8180` *(reservado)* | `ISSUER_URI=http://<ip-mint>:8180/realms/<realm>` | Fase `auth`; *realm* debe emitir `roles` planos (`ADR-006`) |
 
@@ -79,3 +79,4 @@ flowchart LR
 ## Enmiendas
 
 - **Enmienda `2026-12-28` · bind de `KAFKA_LISTENERS` con host vacío (aprobada por Kevin):** en `infra/compose.yaml`, `KAFKA_LISTENERS` usa host vacío (`:puerto`) porque `apache/kafka:3.9.0` deriva `advertised.listeners` del controller desde su bind y rechaza el arranque si se especifica `0.0.0.0` explícito. Dentro del contenedor sigue escuchando en todas las interfaces y `KAFKA_ADVERTISED_LISTENERS` queda exactamente `INTERNAL://kafka:29092,EXTERNAL://${INFRA_HOST}:9092`; topología intacta y produce/consume verificado en Opción A (`<ip-mint>`) y Opción B (`127.0.0.1`).
+- **Enmienda `2026-12-30` · variables del consumidor de auditoría (aprobada por Kevin):** el listener de `CU-05` (`ADR-004`) añade dos variables del proceso JVM del gateway a la fila Kafka del mapa de servicios: `KAFKA_GROUP_ID` (grupo del consumer de auditoría; default `ruc-verification-audit`) y `KAFKA_LISTENER_AUTO_STARTUP` (default `true`; con `false` el container arranca detenido, usado por los contextos P1 sin persistencia y necesario para el rearranque controlado tras la parada por fallo de recuperación en DLT de la enmienda `2026-12-30` de `ADR-004`). No se añaden como variables activas en `infra/.env.example`: ese archivo es solo para Compose y el gateway corre aparte en Windows.

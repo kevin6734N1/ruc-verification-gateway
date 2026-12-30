@@ -49,6 +49,8 @@ app:
     topic-events: ${KAFKA_TOPIC_EVENTS:ruc.verification.events}
     topic-dlt: ${KAFKA_TOPIC_DLT:ruc.verification.events.dlt}
     send-timeout-ms: ${KAFKA_SEND_TIMEOUT_MS:5500} # ADR-004
+    group-id: ${KAFKA_GROUP_ID:ruc-verification-audit}
+    listener-auto-startup: ${KAFKA_LISTENER_AUTO_STARTUP:true}
   security:
     jwt:
       roles-claim: ${JWT_ROLES_CLAIM:roles}       # ADR-006
