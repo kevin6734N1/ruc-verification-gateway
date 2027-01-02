@@ -2,7 +2,7 @@
 <jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
   <hashTree>
     <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="RNF-01 · T-11 · HIT_CACHE media &lt; 50 ms" enabled="true">
-      <stringProp name="TestPlan.comments">Spike temprana de RNF-01 (tasks.md T-11, DEC-P05). Topología ADR-007 Opción A: gateway JVM en Windows :8080 e infraestructura (Redis/Kafka/WireMock/PostgreSQL) en Linux Mint por Ethernet. NUNCA apuntar directo a WireMock :8081 (R-18). 50 peticiones de warmup (la primera puebla la caché con FETCHED_SOAP) + 300 muestras concurrentes HIT_CACHE (30 hilos x 10 iteraciones) midiendo el tiempo HTTP completo, incluida la publicación Kafka. Criterio de paso de laboratorio: media &lt; 50 ms; se reportan además p95 y p99. Sin secretos en este archivo: el token JWT y el host se inyectan por propiedades de línea de comandos. Uso: jmeter -n -t este-plan.jmx -l resultados.jtl -Jgateway.host=127.0.0.1 -Jgateway.port=8080 -Jjwt.token=&lt;token HS256 del perfil local, firmado con backend/scripts/sign-local-jwt.mjs&gt;. Requiere CACHE_TTL_SECONDS holgado en el gateway (p. ej. 300) para que la caché no expire a mitad de la medición; el comportamiento de TTL está probado en RedisCacheAdapterIT (T-08).</stringProp>
+      <stringProp name="TestPlan.comments">Spike temprana de RNF-01 (tasks.md T-11, DEC-P05). Topología ADR-007 Opción A: gateway JVM en Windows :8080 e infraestructura (Redis/Kafka/WireMock/PostgreSQL) en Linux Mint por Ethernet. NUNCA apuntar directo a WireMock :8081 (R-18). 50 peticiones de warmup (la primera puebla la caché con FETCHED_SOAP) + 300 muestras concurrentes HIT_CACHE (30 hilos x 10 iteraciones) midiendo el tiempo HTTP completo, incluida la publicación Kafka. Criterio de paso de laboratorio: media &lt; 50 ms; se reportan además p95 y p99. Sin secretos en este archivo: el token JWT y el host se inyectan por propiedades de línea de comandos. Uso: jmeter -n -t este-plan.jmx -l resultados.jtl -Jgateway.host=127.0.0.1 -Jgateway.port=8080 -Jjwt.token=&lt;token HS256 del perfil local, firmado con backend/scripts/sign-local-jwt.mjs&gt;. Requiere CACHE_TTL_SECONDS holgado en el gateway (p. ej. 300) para que la caché no expire a mitad de la medición; el comportamiento de TTL está probado en RedisCacheAdapterIT (T-08). ENMIENDA 2027-01-01 (autorizada por Kevin, issue C6-01): ramp_time del grupo de carga corregido de 5 a 0. Con ramp_time=5 y hilos de ~0,1 s de vida, la ejecución degeneraba a serial (allThreads=1 en el JTL): los 30 hilos arrancaban escalonados cada ~167 ms y cada uno terminaba antes de que arrancara el siguiente, por lo que las corridas de T-11 y T-19 no median concurrencia real. Con ramp_time=0 los 30 hilos arrancan simultáneos y la medición refleja presión concurrente real.</stringProp>
       <boolProp name="TestPlan.functional_mode">false</boolProp>
       <boolProp name="TestPlan.tearDown_on_shutdown">true</boolProp>
       <boolProp name="TestPlan.serialize_threadgroups">true</boolProp>
@@ -79,14 +79,14 @@
           <hashTree/>
         </hashTree>
       </hashTree>
-      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="02 · carga · 300 muestras HIT_CACHE concurrentes (30 hilos x 10 iteraciones)" enabled="true">
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="02 · carga · 300 muestras HIT_CACHE concurrentes REALES (30 hilos simultáneos x 10 iteraciones, ramp_time=0)" enabled="true">
         <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
         <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
           <boolProp name="LoopController.continue_forever">false</boolProp>
           <stringProp name="LoopController.loops">10</stringProp>
         </elementProp>
         <stringProp name="ThreadGroup.num_threads">30</stringProp>
-        <stringProp name="ThreadGroup.ramp_time">5</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">0</stringProp>
         <boolProp name="ThreadGroup.scheduler">false</boolProp>
         <stringProp name="ThreadGroup.duration"></stringProp>
         <stringProp name="ThreadGroup.delay"></stringProp>
