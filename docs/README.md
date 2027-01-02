@@ -1,6 +1,6 @@
 # Índice general de documentación
 
-Estado: `aprobado (Kevin · 2026-12-20)` para constitución, documentos base y SPEC 001; decisiones de laboratorio y SPEC `v1.1` actualizadas y aprobadas (Kevin · 2026-12-24). Este es el único índice de entrada; los README de carpeta solo orientan a sus fuentes y no repiten esta tabla.
+Estado: `aprobado (Kevin · 2026-12-20)` para constitución, documentos base y SPEC 001; decisiones de laboratorio y SPEC `v1.1` actualizadas y aprobadas (Kevin · 2026-12-24); SPEC `v1.2` cierra la implementación (2027-01-01). Este es el único índice de entrada; los README de carpeta solo orientan a sus fuentes y no repiten esta tabla.
 
 | Ruta | Contenido | Estado |
 | :--- | :--- | :--- |
@@ -25,10 +25,10 @@ Estado: `aprobado (Kevin · 2026-12-20)` para constitución, documentos base y S
 | [ADR-005 · Persistencia PostgreSQL](03-arquitectura/adr/ADR-005-persistencia-postgresql-inmutable.md) | Flyway 12.4.0, `JdbcClient`, esquema `registro_auditoria`, idempotencia e inmutabilidad operativa | `aprobado · 2026-12-27` |
 | [ADR-006 · Seguridad JWT](03-arquitectura/adr/ADR-006-seguridad-jwt-oauth2.md) | OAuth2 Resource Server y pruebas sin Keycloak | `aprobado · 2026-12-27 · enmendado 2026-12-28` |
 | [ADR-007 · Topología Docker](03-arquitectura/adr/ADR-007-topologia-homelab-docker.md) | Gateway en Windows + servicios Docker en Linux Mint por Ethernet directo; contingencia en Windows | `aprobado · 2026-12-28 · enmendado 2026-12-28` |
-| [04-spec/README.md](04-spec/README.md) | Orientación y estado de las specs | `SPEC 001 y PLAN 001 aprobados; TASKS 001 listo` |
-| [SPEC 001 · Verificación de terceros](04-spec/001-verificacion-terceros/spec.md) | QUÉ y PORQUÉ del MVP del gateway RUC | `v1.1 · aprobación base 2026-12-20; actualización 2026-12-24` |
+| [04-spec/README.md](04-spec/README.md) | Orientación y estado de las specs | `SPEC 001 implementada · PLAN 001 aprobado · TASKS 001 cerradas` |
+| [SPEC 001 · Verificación de terceros](04-spec/001-verificacion-terceros/spec.md) | QUÉ y PORQUÉ del MVP del gateway RUC | `v1.2 · implementación cerrada 2027-01-01` |
 | [PLAN 001 · Verificación de terceros](04-spec/001-verificacion-terceros/plan.md) | CÓMO técnico del MVP; alineado con ADR-001–ADR-007 aprobados | `aprobado · 2026-12-28` |
-| [TASKS 001 · Verificación de terceros](04-spec/001-verificacion-terceros/tasks.md) | Desglose ejecutable de tareas y checkpoints de implementación | `pendiente` |
+| [TASKS 001 · Verificación de terceros](04-spec/001-verificacion-terceros/tasks.md) | Desglose ejecutable de tareas y checkpoints de implementación | `cerrada · C-1–C-6 (2027-01-01)` |
 | [D-001](01-requerimientos/casos-uso.md#d-001) | Flujo de verificación | `aprobado` |
 | [D-002](01-requerimientos/casos-uso.md#d-002) | Flujo de invalidación | `aprobado` |
 | [D-003](01-requerimientos/casos-uso.md#d-003) | Procesamiento de auditoría | `aprobado` |

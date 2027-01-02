@@ -1,6 +1,6 @@
 # TASKS — `001` · Verificación de terceros
 
-> **Qué es:** el desglose ejecutable de [PLAN 001](plan.md) (`aprobado · 2026-12-28`) para implementar [SPEC 001](spec.md) (`v1.1`). Se versiona junto a la spec para permitir retomar el avance sin ambigüedades.
+> **Qué es:** el desglose ejecutable de [PLAN 001](plan.md) (`aprobado · 2026-12-28`) para implementar [SPEC 001](spec.md) (`v1.2`). Se versiona junto a la spec para permitir retomar el avance sin ambigüedades.
 > **Orden:** las tareas se ejecutan de arriba abajo respetando dependencias y checkpoints; una fase no empieza hasta cerrar el checkpoint anterior. Una tarea a la vez.
 > **Regla:** toda tarea es verificable de forma independiente y responde a una historia (`P1`–`P4`), una fundación obligatoria o el cierre. Fuera de alcance MVP: `frontend/`, Playwright, Keycloak (`DEC-001`), Outbox (`DEC-P08`), `Dockerfile` y Actuator (`ADR-006`, `ADR-007`).
 
@@ -9,10 +9,10 @@
 | Campo | Valor |
 | :--- | :--- |
 | Feature | `001 · Verificación de terceros` |
-| Spec de referencia | [`docs/04-spec/001-verificacion-terceros/spec.md`](spec.md) · `v1.1` |
+| Spec de referencia | [`docs/04-spec/001-verificacion-terceros/spec.md`](spec.md) · `v1.2` |
 | Plan de referencia | [`docs/04-spec/001-verificacion-terceros/plan.md`](plan.md) · `aprobado · 2026-12-28` |
 | HEAD de partida | `main · e01f69c` |
-| Estado | `en curso · C-5 cerrada (2027-01-01)` |
+| Estado | `cerrada · C-6 cerrada (2027-01-01) · feature 001 completa` |
 | Estrategia | Fundaciones mínimas + entrega incremental por historia (`P1` con spike temprano de `RNF-01` → `P2` → `P3` → `P4`) + carga integral y cierre |
 
 ## 2. Fases
@@ -70,9 +70,9 @@
 
 | ID | Tarea | Requisito | Cómo se comprueba | Depende de | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T-19` | Carga integral JMeter (`backend/perf/`) con P1–P4 activos, reparto Kafka y métricas (`ADR-004`, `ADR-007`) | `R-02`, `R-07`, `R-08`, `R-18` | Re-ejecutar plan `.jmx` de `T-11` contra el sistema completo (gateway en Windows `:8080` + Compose en Linux Mint o contingencia `127.0.0.1`, nunca directo a `:8081`) y guardar resultados en `output/`: confirmar **`media < 50 ms`** (con `p95` y `p99` reportados tras 50 warmup + 300 muestras) con `CU-05` activo, reparto por hash de `eventId` en las 3 particiones Kafka, consumo idempotente sin duplicados, consistencia con `GET /api/v1/audits` y `GET /api/v1/stats`, y salud de Mint (`free -h`, `ss -lntp`) | `T-11`, `T-18` | pendiente |
-| `T-20` | Actualizar `spec.md` (`R-01`–`R-19` e historial) e índices documentales | `R-01`–`R-19` | Actualizar columna `Estado` de `R-01`–`R-19` y §9 Historial en `docs/04-spec/001-verificacion-terceros/spec.md` citando las pruebas que demuestran cada requisito (`P-02`) y dejando constancia del alcance verificable de `R-18` en este repo, más `tasks.md` y los índices (`docs/00-constitucion.md`, `docs/README.md`, `docs/03-arquitectura/README.md`, `docs/04-spec/README.md`, `README.md`); `node scripts/validate-docs.cjs` pasa sin warnings | `T-19` | pendiente |
-| `T-21` | Verificación integral final de la feature | `R-01`–`R-19` | En `backend/`, `./mvnw verify` en verde (`*Test` unitarias + ArchUnit + `*IT` Testcontainers/WireMock/OpenAPI); en raíz, `node scripts/validate-docs.cjs` en verde (`0` warnings), `git diff --check` limpio, revisión de secretos (`P-03`) y confirmación de los comentarios `shortcut:` acordados en `plan.md` §7 | `T-20` | pendiente |
+| `T-19` | Carga integral JMeter (`backend/perf/`) con P1–P4 activos, reparto Kafka y métricas (`ADR-004`, `ADR-007`) | `R-02`, `R-07`, `R-08`, `R-18` | Re-ejecutar plan `.jmx` de `T-11` contra el sistema completo (gateway en Windows `:8080` + Compose en Linux Mint o contingencia `127.0.0.1`, nunca directo a `:8081`) y guardar resultados en `output/`: confirmar **`media < 50 ms`** (con `p95` y `p99` reportados tras 50 warmup + 300 muestras) con `CU-05` activo, reparto por hash de `eventId` en las 3 particiones Kafka, consumo idempotente sin duplicados, consistencia con `GET /api/v1/audits` y `GET /api/v1/stats`, y salud de Mint (`free -h`, `ss -lntp`) | `T-11`, `T-18` | hecha · 2027-01-01 |
+| `T-20` | Actualizar `spec.md` (`R-01`–`R-19` e historial) e índices documentales | `R-01`–`R-19` | Actualizar columna `Estado` de `R-01`–`R-19` y §9 Historial en `docs/04-spec/001-verificacion-terceros/spec.md` citando las pruebas que demuestran cada requisito (`P-02`) y dejando constancia del alcance verificable de `R-18` en este repo, más `tasks.md` y los índices (`docs/00-constitucion.md`, `docs/README.md`, `docs/03-arquitectura/README.md`, `docs/04-spec/README.md`, `README.md`); `node scripts/validate-docs.cjs` pasa sin warnings | `T-19` | hecha · 2027-01-01 |
+| `T-21` | Verificación integral final de la feature | `R-01`–`R-19` | En `backend/`, `./mvnw verify` en verde (`*Test` unitarias + ArchUnit + `*IT` Testcontainers/WireMock/OpenAPI); en raíz, `node scripts/validate-docs.cjs` en verde (`0` warnings), `git diff --check` limpio, revisión de secretos (`P-03`) y confirmación de los comentarios `shortcut:` acordados en `plan.md` §7 | `T-20` | hecha · 2027-01-01 |
 
 ## 3. Checkpoints
 

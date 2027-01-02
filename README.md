@@ -2,7 +2,7 @@
 
 Gateway centralizado para **verificación de terceros por RUC** en Perú: encapsula la consulta a un padrón SOAP/XML, acelera consultas recurrentes con caché Cache-Aside y registra trazabilidad histórica asíncrona, idempotente e inmutable.
 
-> **Estado actual (`C-1` cerrada · `2026-12-28`):** constitución (`v5`), fuente `F-001`, requerimientos, modelo de dominio, [SPEC 001](docs/04-spec/001-verificacion-terceros/spec.md) (`v1.1`), `ADR-001`–`ADR-007` y [PLAN 001](docs/04-spec/001-verificacion-terceros/plan.md) están **aprobados**. La Fase 1 (`T-01`–`T-04`: infraestructura Docker Compose + WireMock en `infra/`, esqueleto Maven Java 25, ArchUnit, seguridad JWT/OAuth2 y migración Flyway `V1` en `backend/`) está completa y verificada. Aún no están implementados los endpoints de negocio (`P1`–`P4`, a partir de `T-05`) ni `frontend/`/Keycloak (fuera del MVP inicial).
+> **Estado actual (feature 001 completa · `C-6` cerrada · `2027-01-01`):** constitución (`v5`), fuente `F-001`, requerimientos, modelo de dominio, [SPEC 001](docs/04-spec/001-verificacion-terceros/spec.md) (`v1.2 · implementada`), `ADR-001`–`ADR-007` y [PLAN 001](docs/04-spec/001-verificacion-terceros/plan.md) están **aprobados**. Las 6 fases (`T-01`–`T-21`, checkpoints `C-1`–`C-6`) están **completadas**: los 4 endpoints de negocio (`P1`–`P4`) están implementados en `backend/` con seguridad JWT/OAuth2, caché Redis, mensajería Kafka con DLT, persistencia PostgreSQL inmutable y carga integral verificada (JMeter: `media 10,4 ms < 50 ms`). Fuera del MVP inicial: `frontend/`, Keycloak, Outbox, `Dockerfile` y Actuator.
 
 ## Stack
 
@@ -87,6 +87,6 @@ Desde `backend/` (ver detalle completo en [backend/README.md](backend/README.md)
 
 Guías de cada parte: [backend/README.md](backend/README.md) · [infra/wiremock/README.md](infra/wiremock/README.md) · [docs/README.md](docs/README.md)
 
-## Siguiente paso
+## Estado de la feature
 
-`C-1` (`T-01`–`T-04`) está cerrada. El siguiente paso es iniciar la **Fase 2 · `P1` (`T-05`–`T-11`)** siguiendo [`docs/04-spec/001-verificacion-terceros/tasks.md`](docs/04-spec/001-verificacion-terceros/tasks.md): modelo de dominio, `VerificarContribuyenteService`, adaptadores Camel SOAP / Redis / Spring Kafka, controlador `GET /api/v1/taxpayers/{ruc}` y spike temprano JMeter de `RNF-01` (`media < 50 ms`, reportando `p95`/`p99`).
+**Feature `001` completada el `2027-01-01`** (checkpoints `C-1`–`C-6`, tareas `T-01`–`T-21`). Los 19 requisitos (`R-01`–`R-19`) están implementados en `backend/` y demostrados por tests unitarios, de integración (Testcontainers/WireMock) y de carga integral (JMeter: `media 8,2–10,4 ms < 50 ms` en las topologías Opción A y Opción B). La guía de estudio del repo está en `output/guia-repo/00-guia-de-estudio.md` (no versionada). Los límites aceptados del MVP (`shortcut:` en código) y las decisiones diferidas (Keycloak, Outbox, frontend) están documentados en [`docs/04-spec/001-verificacion-terceros/plan.md`](docs/04-spec/001-verificacion-terceros/plan.md) §7 y en la spec §7.
