@@ -4,6 +4,8 @@ import dev.kevin.ruc.application.port.in.VerificarContribuyenteUseCase;
 import dev.kevin.ruc.domain.model.EstadoOperacion;
 import dev.kevin.ruc.domain.model.ResultadoVerificacion;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,14 +42,24 @@ public class VerificarContribuyenteController {
     @GetMapping("/{ruc}")
     @Operation(summary = "Verifica un contribuyente por RUC (CU-01)")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "OK: datos normalizados + origen + estadoOperacion"),
-        @ApiResponse(responseCode = "400", description = "RUC inválido (sin caché, padrón ni evento)"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Autenticado sin rol CONSUMER"),
-        @ApiResponse(responseCode = "404", description = "NOT_FOUND"),
-        @ApiResponse(responseCode = "502", description = "ERROR_PROVEEDOR"),
-        @ApiResponse(responseCode = "504", description = "TIMEOUT"),
-        @ApiResponse(responseCode = "503", description = "Dependencia no disponible (sin estadoOperacion)")
+        // El 200 declara su schema explícito: el método devuelve ResponseEntity<?> (200 con
+        // VerificacionResponse o error con ProblemDetail) y springdoc no lo infiere solo (T-18/P-04).
+        @ApiResponse(responseCode = "200", description = "OK: datos normalizados + origen + estadoOperacion",
+            content = @Content(schema = @Schema(implementation = VerificacionResponse.class))),
+        @ApiResponse(responseCode = "400", description = "RUC inválido (sin caché, padrón ni evento)",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
+        @ApiResponse(responseCode = "401", description = "No autenticado",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
+        @ApiResponse(responseCode = "403", description = "Autenticado sin rol CONSUMER",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
+        @ApiResponse(responseCode = "404", description = "NOT_FOUND",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
+        @ApiResponse(responseCode = "502", description = "ERROR_PROVEEDOR",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
+        @ApiResponse(responseCode = "504", description = "TIMEOUT",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
+        @ApiResponse(responseCode = "503", description = "Dependencia no disponible (sin estadoOperacion)",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     public ResponseEntity<?> verificar(@PathVariable String ruc, @AuthenticationPrincipal Jwt jwt) {
         ResultadoVerificacion resultado = useCase.verificar(ruc, jwt.getSubject());

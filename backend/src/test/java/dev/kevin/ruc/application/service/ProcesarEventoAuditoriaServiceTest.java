@@ -2,7 +2,9 @@ package dev.kevin.ruc.application.service;
 
 import dev.kevin.ruc.application.port.out.AuditRepositoryPort;
 import dev.kevin.ruc.domain.model.EstadoOperacion;
+import dev.kevin.ruc.domain.model.MetricasOperativas;
 import dev.kevin.ruc.domain.model.OrigenDato;
+import dev.kevin.ruc.domain.model.PaginaAuditorias;
 import dev.kevin.ruc.domain.model.RegistroAuditoria;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -241,8 +243,23 @@ class ProcesarEventoAuditoriaServiceTest {
 
     private static Executable subcasoFalloTecnico(String nombre, RuntimeException fallo) {
         return () -> assertAll(nombre, () -> {
-            AuditRepositoryPort repository = registro -> {
-                throw fallo;
+            // T-16 amplió el puerto con findPage: la lambda se convierte en clase anónima
+            // (cambio mecánico de compilación; las aserciones del subcaso no cambian).
+            AuditRepositoryPort repository = new AuditRepositoryPort() {
+                @Override
+                public void save(RegistroAuditoria registro) {
+                    throw fallo;
+                }
+
+                @Override
+                public PaginaAuditorias findPage(int page, int size) {
+                    throw new UnsupportedOperationException("CU-05 no consulta");
+                }
+
+                @Override
+                public MetricasOperativas aggregateStats() {
+                    throw new UnsupportedOperationException("CU-05 no consulta");
+                }
             };
             ProcesarEventoAuditoriaService service = new ProcesarEventoAuditoriaService(repository);
             Map<String, Object> evento = evento(
@@ -278,6 +295,16 @@ class ProcesarEventoAuditoriaServiceTest {
         @Override
         public void save(RegistroAuditoria registro) {
             registros.add(registro);
+        }
+
+        @Override
+        public PaginaAuditorias findPage(int page, int size) {
+            throw new UnsupportedOperationException("CU-05 no consulta");
+        }
+
+        @Override
+        public MetricasOperativas aggregateStats() {
+            throw new UnsupportedOperationException("CU-05 no consulta");
         }
     }
 }

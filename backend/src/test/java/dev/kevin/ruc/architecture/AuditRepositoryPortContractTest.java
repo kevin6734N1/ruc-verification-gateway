@@ -47,6 +47,37 @@ class AuditRepositoryPortContractTest {
             .doesNotContain("update", "delete");
     }
 
+    @Test
+    void R_12_puertoDeclaraFindPageConTipoDeResultadoDefinitivo() {
+        Class<?> port = loadPort();
+        assertThat(port).as("puerto en application/port/out").isNotNull();
+
+        Method findPage = Arrays.stream(port.getMethods())
+            .filter(method -> method.getName().equals("findPage"))
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("findPage ausente en AuditRepositoryPort (T-16)"));
+        assertThat(Arrays.stream(findPage.getParameterTypes()).map(Class::getName).toList())
+            .containsExactly("int", "int");
+        assertThat(findPage.getReturnType().getName())
+            .as("tipo de resultado definitivo de findPage (enmienda 2026-12-30)")
+            .isEqualTo("dev.kevin.ruc.domain.model.PaginaAuditorias");
+    }
+
+    @Test
+    void R_13_puertoDeclaraAggregateStatsConMetricasOperativasComoResultado() {
+        Class<?> port = loadPort();
+        assertThat(port).as("puerto en application/port/out").isNotNull();
+
+        Method aggregateStats = Arrays.stream(port.getMethods())
+            .filter(method -> method.getName().equals("aggregateStats"))
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("aggregateStats ausente en AuditRepositoryPort (T-17)"));
+        assertThat(aggregateStats.getParameterCount()).isZero();
+        assertThat(aggregateStats.getReturnType().getName())
+            .as("tipo de resultado definitivo de aggregateStats (enmienda 2026-12-30)")
+            .isEqualTo("dev.kevin.ruc.domain.model.MetricasOperativas");
+    }
+
     private static Class<?> loadPort() {
         try {
             return Class.forName(

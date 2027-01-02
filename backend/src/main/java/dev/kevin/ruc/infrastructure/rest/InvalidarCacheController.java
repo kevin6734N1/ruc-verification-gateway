@@ -2,8 +2,11 @@ package dev.kevin.ruc.infrastructure.rest;
 
 import dev.kevin.ruc.application.port.in.InvalidarCacheUseCase;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,10 +34,14 @@ public class InvalidarCacheController {
     @Operation(summary = "Invalida la entrada de caché de un RUC (CU-02)")
     @ApiResponses({
         @ApiResponse(responseCode = "204", description = "Entrada invalidada o ya ausente (idempotente)"),
-        @ApiResponse(responseCode = "400", description = "RUC inválido (sin tocar Redis)"),
-        @ApiResponse(responseCode = "401", description = "No autenticado"),
-        @ApiResponse(responseCode = "403", description = "Autenticado sin rol ADMIN"),
-        @ApiResponse(responseCode = "503", description = "Redis no disponible (no finge 204)")
+        @ApiResponse(responseCode = "400", description = "RUC inválido (sin tocar Redis)",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
+        @ApiResponse(responseCode = "401", description = "No autenticado",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
+        @ApiResponse(responseCode = "403", description = "Autenticado sin rol ADMIN",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class))),
+        @ApiResponse(responseCode = "503", description = "Redis no disponible (no finge 204)",
+            content = @Content(schema = @Schema(implementation = ProblemDetail.class)))
     })
     public ResponseEntity<Void> invalidar(@PathVariable String ruc) {
         useCase.invalidar(ruc);

@@ -2,6 +2,8 @@ package dev.kevin.ruc.integration;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import dev.kevin.ruc.application.port.out.AuditRepositoryPort;
+import dev.kevin.ruc.domain.model.MetricasOperativas;
+import dev.kevin.ruc.domain.model.PaginaAuditorias;
 import dev.kevin.ruc.domain.model.RegistroAuditoria;
 import dev.kevin.ruc.infrastructure.config.KafkaMessagingConfiguration;
 import dev.kevin.ruc.infrastructure.persistence.PostgresAuditRepository;
@@ -332,6 +334,18 @@ class AuditoriaDltCaidoE2EIT {
                 throw new DataAccessResourceFailureException("Fallo de persistencia armado para H-1");
             }
             delegate.save(registro);
+        }
+
+        @Override
+        public PaginaAuditorias findPage(int page, int size) {
+            // T-16: lectura delegada al adaptador real (este fake solo arma fallos de save).
+            return delegate.findPage(page, size);
+        }
+
+        @Override
+        public MetricasOperativas aggregateStats() {
+            // T-17: lectura delegada al adaptador real.
+            return delegate.aggregateStats();
         }
     }
 }
