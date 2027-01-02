@@ -86,6 +86,20 @@ public class RedisCacheAdapter implements CachePort, AutoCloseable {
     }
 
     @Override
+    public void delete(Ruc ruc) {
+        asegurarAbierta();
+        try {
+            // DEL de la clave exacta (ADR-003). Idempotente: 0 o 1 claves borradas, sin error
+            // (DEC-P03); el borde responde 204 en ambos casos (CU-02).
+            template.delete(KEY_PREFIX + ruc.value());
+        } catch (DataAccessException e) {
+            // Sin fail-open también al invalidar: Redis caído se traduce a
+            // DependencyUnavailableException (→ 503), nunca un 204 fingido (ADR-003).
+            throw new DependencyUnavailableException("Redis no disponible al invalidar la caché", e);
+        }
+    }
+
+    @Override
     public void put(Ruc ruc, Contribuyente contribuyente, Duration ttl) {
         asegurarAbierta();
         try {

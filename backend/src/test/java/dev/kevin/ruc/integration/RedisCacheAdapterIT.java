@@ -204,6 +204,61 @@ class RedisCacheAdapterIT {
     }
 
     @Test
+    @Tag("R-11")
+    void R_11_deleteEliminaLaClaveExactaYSoloEsa() {
+        Ruc rucA = new Ruc("20000000011");
+        Ruc rucB = new Ruc("20000000012");
+        Contribuyente contribuyenteA = new Contribuyente(
+            "20000000011", "EMPRESA A PRUEBA SAC", "ACTIVO", "HABIDO",
+            "PERSONA JURIDICA", "150101", "AV. A 123");
+        Contribuyente contribuyenteB = new Contribuyente(
+            "20000000012", "EMPRESA B PRUEBA SAC", "ACTIVO", "HABIDO",
+            "PERSONA JURIDICA", "150101", "AV. B 456");
+        adapter.put(rucA, contribuyenteA, Duration.ofSeconds(60));
+        adapter.put(rucB, contribuyenteB, Duration.ofSeconds(60));
+
+        adapter.delete(rucA);
+
+        // Forma física (ADR-003): DEL de la clave exacta taxpayer:ruc:{ruc}, solo esa.
+        assertThat(directo.hasKey("taxpayer:ruc:20000000011")).isFalse();
+        assertThat(directo.hasKey("taxpayer:ruc:20000000012")).isTrue();
+        assertThat(adapter.get(rucA)).isEmpty();
+        assertThat(adapter.get(rucB)).isPresent();
+    }
+
+    @Test
+    @Tag("R-11")
+    void R_11_deleteSobreClaveAusenteEsIdempotenteSinError() {
+        // DEC-P03: borrar una entrada ya ausente no es error (204 idempotente en el borde).
+        Ruc ausente = new Ruc("20000000013");
+        assertThat(directo.hasKey("taxpayer:ruc:20000000013")).isFalse();
+
+        adapter.delete(ausente);
+        adapter.delete(ausente);
+
+        assertThat(directo.hasKey("taxpayer:ruc:20000000013")).isFalse();
+    }
+
+    @Test
+    @Tag("R-11")
+    void R_11_redisCaidoDeleteLanzaDependencyUnavailableSinFailOpen() throws IOException {
+        // Mismo mecanismo de puerto cerrado que los tests de get/put caído (T-08).
+        int puertoCerrado;
+        try (ServerSocket socket = new ServerSocket(0)) {
+            puertoCerrado = socket.getLocalPort();
+        }
+        RedisCacheAdapter adapterCaido = new RedisCacheAdapter(
+            "127.0.0.1", puertoCerrado, null, CLIENT_TIMEOUT);
+
+        long inicio = System.nanoTime();
+        // Sin fail-open también al invalidar: nunca silencio ni excepción cruda de lettuce.
+        assertThatThrownBy(() -> adapterCaido.delete(new Ruc("20000000001")))
+            .isInstanceOf(DependencyUnavailableException.class);
+        long transcurridoMs = (System.nanoTime() - inicio) / 1_000_000;
+        assertThat(transcurridoMs).isLessThan(10_000L); // cota: timeout corto de cliente + margen
+    }
+
+    @Test
     void R_02_timeoutClienteConfigurableAcotaLaEsperaAnteServidorQueNoResponde() throws IOException {
         // Black hole: acepta la TCP pero nunca responde. Si el timeout de cliente estuviera
         // quemado (p. ej. 60 s), la espera se dispararía y el test fallaría por la cota.

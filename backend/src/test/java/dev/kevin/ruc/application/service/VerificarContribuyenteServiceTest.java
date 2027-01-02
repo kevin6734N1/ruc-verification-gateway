@@ -291,6 +291,12 @@ class VerificarContribuyenteServiceTest {
             ultimoTtl = ttl;
             entradas.put(ruc, contribuyente);
         }
+
+        @Override
+        public void delete(Ruc ruc) {
+            // T-15 añadió delete a CachePort; CU-01 nunca lo invoca (sin cambios de comportamiento).
+            throw new UnsupportedOperationException("CU-01 no invalida caché");
+        }
     }
 
     /** Padrón en memoria con respuesta enlatada (stub) y contador de llamadas. */

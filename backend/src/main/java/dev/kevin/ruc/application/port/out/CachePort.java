@@ -17,4 +17,11 @@ public interface CachePort {
     Optional<Contribuyente> get(Ruc ruc);
 
     void put(Ruc ruc, Contribuyente contribuyente, Duration ttl);
+
+    /**
+     * Invalidación (CU-02, R-11, ADR-003): {@code DEL} de la clave exacta. Idempotente:
+     * borrar una clave ausente no es error (DEC-P03). Si Redis no está disponible se lanza
+     * {@link DependencyUnavailableException} (→ 503, sin fingir 204).
+     */
+    void delete(Ruc ruc);
 }

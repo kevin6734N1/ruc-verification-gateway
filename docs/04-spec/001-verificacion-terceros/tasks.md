@@ -12,7 +12,7 @@
 | Spec de referencia | [`docs/04-spec/001-verificacion-terceros/spec.md`](spec.md) · `v1.1` |
 | Plan de referencia | [`docs/04-spec/001-verificacion-terceros/plan.md`](plan.md) · `aprobado · 2026-12-28` |
 | HEAD de partida | `main · e01f69c` |
-| Estado | `en curso · C-3 cerrada (2026-12-30)` |
+| Estado | `en curso · C-4 cerrada (2027-01-01)` |
 | Estrategia | Fundaciones mínimas + entrega incremental por historia (`P1` con spike temprano de `RNF-01` → `P2` → `P3` → `P4`) + carga integral y cierre |
 
 ## 2. Fases
@@ -56,7 +56,7 @@
 
 | ID | Tarea | Requisito | Cómo se comprueba (test / caso) | Depende de | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `T-15` | Caso de uso `InvalidarCacheService`, operación `DEL` en Redis y endpoint `DELETE /api/v1/taxpayers/{ruc}/cache` | `R-01`, `R-11`, `R-14` | Tests unitarios (`*Test`) + `*IT` (Testcontainers Redis + Kafka + WireMock + `mockJwt()`, con PostgreSQL o exclusión explícita de `DataSource`/Flyway en el perfil de test) cubriendo los 4 escenarios de P3 y `ADR-003`: (1) `ADMIN` invalida RUC vigente → `204`, otro RUC cacheado sigue vigente y la siguiente `CU-01` consulta WireMock (`FETCHED_SOAP`) publicando su evento en Kafka; (2) `ADMIN` invalida RUC ausente → `204` idempotente; (3) `ADMIN` con RUC inválido → `400` sin tocar Redis; (4) sin auth o `CONSUMER` con RUC inválido → `401`/`403` antes de validar formato; (5) Redis caído → excepción traducida a `503 ProblemDetail` vía `@RestControllerAdvice` (no finge `204`), con contrato OpenAPI actualizado (`P-04`) | `T-03`, `T-08`, `T-10` | pendiente |
+| `T-15` | Caso de uso `InvalidarCacheService`, operación `DEL` en Redis y endpoint `DELETE /api/v1/taxpayers/{ruc}/cache` | `R-01`, `R-11`, `R-14` | Tests unitarios (`*Test`) + `*IT` (Testcontainers Redis + Kafka + WireMock + `mockJwt()`, con PostgreSQL o exclusión explícita de `DataSource`/Flyway en el perfil de test) cubriendo los 4 escenarios de P3 y `ADR-003`: (1) `ADMIN` invalida RUC vigente → `204`, otro RUC cacheado sigue vigente y la siguiente `CU-01` consulta WireMock (`FETCHED_SOAP`) publicando su evento en Kafka; (2) `ADMIN` invalida RUC ausente → `204` idempotente; (3) `ADMIN` con RUC inválido → `400` sin tocar Redis; (4) sin auth o `CONSUMER` con RUC inválido → `401`/`403` antes de validar formato; (5) Redis caído → excepción traducida a `503 ProblemDetail` vía `@RestControllerAdvice` (no finge `204`), con contrato OpenAPI actualizado (`P-04`) | `T-03`, `T-08`, `T-10` | hecha · 2027-01-01 |
 
 ### Fase 5 · P4 · Consultar trazabilidad histórica e indicadores operativos (`CU-03`, `CU-04`)
 
