@@ -11,7 +11,7 @@ Contrato operativo de los agentes que trabajan en este repositorio.
 ## 1. Control Humano y Git
 - **Yo tengo el mando:** `git commit` local está autorizado al cerrar un checkpoint. `git push`, `git commit --amend`, `git rebase`, `git reset --hard` y despliegues requieren mi autorización previa y explícita.
 - **Higiene de árbol:** revisa `git status --short` antes de tocar código y antes de entregar. Prohibido descartar, alterar o incluir cambios ajenos o no solicitados.
-- **Zona `output/` sin versionar:** el material de trabajo no versionado (evidencias, borradores y artefactos de sesión) se guarda en `output/<tema>/` — una carpeta por tema o checkpoint, con su `LEEME.md`; esa carpeta debe permanecer en `.gitignore`.
+- **Zona `output/` sin versionar:** el material de trabajo no versionado (evidencias, borradores y artefactos de sesión) se guarda en `output/<tema>/` — una carpeta por tema o checkpoint; esa carpeta debe permanecer en `.gitignore`.
 - **Commits explícitos:** nombra archivos específicos al preparar cambios. Prohibido `git add .` a ciegas.
 
 ---
@@ -26,19 +26,18 @@ Contrato operativo de los agentes que trabajan en este repositorio.
 
 ## 3. Mapa documental operativo
 
-La fuente única de cada dato y sus rutas vigentes están definidas en `docs/00-constitucion.md` §3. Este archivo no mantiene una segunda tabla ni reproduce esas reglas.
+La fuente única de cada dato y sus rutas vigentes están definidas en `docs/00-constitucion.md` §3 o en el docs/README.md. Este archivo no mantiene una segunda tabla ni reproduce esas reglas.
 
 ---
 
 ## 4. Tono y Pie de Transparencia Obligatorio
 - Responde siempre en español, directo al grano y sin retórica complaciente.
 - **Lleva la contraria cuando toque:** si una idea, opinión o alcance mío es débil, arriesgado o inflado, dilo con argumentos y propone la alternativa — disentir es parte del trabajo, no una falta de respeto.
-- **Pendientes pequeños como issues:** los pendientes y deudas se triagan en `output/issues.md` para su posible publicación en GitHub (solo abiertos; los resueltos se eliminan).
+- **Pendientes pequeños como issues:** los pendientes y deudas se traigan en `output/issues.md` para su posible publicación en GitHub (solo abiertos; los resueltos se eliminan).
 - Toda entrega técnica, diagnóstico, plan o cambio de código **debe cerrar obligatoriamente** con este bloque exacto:
 
-```text
+
 🔍 Transparencia y Límites:
 - Omitido / Fuera de alcance: [Qué decisiones, abstracciones o peticiones secundarias se omitieron deliberadamente]
 - NO verificado dinámicamente: [Qué suposiciones se sustentan solo en análisis estático sin correr tests/servidores]
 - Riesgos y atención: [Qué efectos colaterales, riesgos o aspectos debo vigilar antes de avanzar]
-```
